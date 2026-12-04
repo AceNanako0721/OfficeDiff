@@ -6,6 +6,7 @@ Beyond Compare 式的 **Excel / Word 并排比较浏览器**，连格式一起�
 - 单元格的值、公式、字体、颜色、填充、边框、对齐、数字格式；Word 的文字、run 格式、段落格式、表格、页眉页脚
 - 上一处/下一处导航、缩略图条、过滤（全部/仅差异/仅相同）、详情面板
 - 文件保存后自动刷新
+- 起始页选择文件：系统文件对话框、拖放、粘贴路径、最近比较记录
 
 ## 安装与运行
 
@@ -14,7 +15,8 @@ Beyond Compare 式的 **Excel / Word 并排比较浏览器**，连格式一起�
 ```bash
 python -m venv .venv
 .venv/bin/pip install -e .          # Windows: .venv\Scripts\pip install -e .
-officediff old.xlsx new.xlsx        # 自动打开浏览器
+officediff                          # 打开浏览器，在页面上选择两个文件
+officediff old.xlsx new.xlsx        # 直接比较
 officediff old.docx new.docx --no-browser --port 8800
 officediff old.xlsx new.xlsx --json diff.json   # 只输出 JSON
 ```

@@ -74,6 +74,7 @@ def align_trimmed(
     rkeys: Sequence[Hashable],
     similarity: Callable[[int, int], float] | None,
     threshold: float,
+    pair_equal: bool = False,
 ) -> list[Pair]:
     """``core.align`` over index sequences after stripping common prefix/suffix.
 
@@ -91,7 +92,7 @@ def align_trimmed(
         s += 1
     out: list[Pair] = [(i, i) for i in range(p)]
     if p < n - s or p < m - s:
-        out.extend(_align_mid(lkeys, rkeys, p, n - s, m - s, similarity, threshold))
+        out.extend(_align_mid(lkeys, rkeys, p, n - s, m - s, similarity, threshold, pair_equal))
     out.extend((n - s + k, m - s + k) for k in range(s))
     return out
 
@@ -104,13 +105,14 @@ class _Tag:
         self.k = k
 
 
-def _align_mid(lkeys, rkeys, p, ln, rn, similarity, threshold) -> list[Pair]:
+def _align_mid(lkeys, rkeys, p, ln, rn, similarity, threshold, pair_equal=False) -> list[Pair]:
     left = [_Tag(i, lkeys[i]) for i in range(p, ln)]
     right = [_Tag(j, rkeys[j]) for j in range(p, rn)]
     sim = (lambda a, b: similarity(a.i, b.i)) if similarity else None
     return [
         (None if i is None else i + p, None if j is None else j + p)
-        for i, j in align(left, right, key=lambda t: t.k, similarity=sim, threshold=threshold)
+        for i, j in align(left, right, key=lambda t: t.k, similarity=sim, threshold=threshold,
+                          pair_equal_gaps=pair_equal)
     ]
 
 
@@ -327,7 +329,8 @@ def align_rows(L: SheetModel, R: SheetModel, lcols: list[int], rcols: list[int],
     lk = [hash(x) for x in lrows]
     rk = [hash(x) for x in rrows]
     sim = _sim_dense if dense else _sim_sparse
-    return align_trimmed(lk, rk, lambda i, j: sim(lrows[i], rrows[j]), ROW_THRESHOLD)
+    return align_trimmed(lk, rk, lambda i, j: sim(lrows[i], rrows[j]), ROW_THRESHOLD,
+                         pair_equal=True)
 
 
 # ---------------------------------------------------------------- sheet diff

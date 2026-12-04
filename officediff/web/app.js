@@ -3,6 +3,7 @@
 import { esc, fmtTime, fmtSize, propLabel } from "./common.js";
 import { ExcelView } from "./excel-view.js";
 import { WordView } from "./word-view.js";
+import { StartView } from "./start-view.js";
 
 const $ = (s) => document.querySelector(s);
 
@@ -24,6 +25,8 @@ class App {
     this.filter = "all";
     this.version = -1;
     this.loading = false;
+    this.mode = null; // "start" | "diff"
+    this.start = null;
     this._bind();
     this._connect();
     this.reload(false);
@@ -31,6 +34,7 @@ class App {
 
   // --------------------------------------------------------------- loading
   async reload(keep) {
+    if (this.mode === "start" && keep) return; // don't yank the user off the start page
     if (this.loading) { this._again = keep; return; }
     this.loading = true;
     try {
@@ -42,9 +46,12 @@ class App {
       this.diff = diff;
       this.version = meta.version;
       this._renderMeta();
-      if (!diff) {
+      if (!diff && !meta.demo) {
+        this.showStart({ error: meta.error ? `比较失败：${meta.error}` : null });
+        return;
+      } else if (!diff) {
         this._setView(null);
-        $("#view").innerHTML = `<div class="empty-note">${meta.error ? "比较失败" : "尚未选择要比较的文件"}</div>`;
+        $("#view").innerHTML = `<div class="empty-note">没有可显示的结果</div>`;
       } else if (diff.kind === "excel") {
         let idx = 0;
         if (prevSheet) {
@@ -71,7 +78,47 @@ class App {
     }
   }
 
+  // ------------------------------------------------------------ start page
+  showStart({ error = null } = {}) {
+    const m = this.meta || {};
+    if (this.view) { this.view.destroy(); this.view = null; }
+    if (this.start) this.start.destroy();
+    this.mode = "start";
+    document.body.classList.add("mode-start");
+    this.status("");
+    this.start = new StartView(this, $("#view"), {
+      left: m.left, right: m.right, uploaded: m.uploaded, error, canReturn: !!this.diff,
+    });
+  }
+
+  _closeStart() {
+    if (this.start) { this.start.destroy(); this.start = null; }
+    this.mode = "diff";
+    document.body.classList.remove("mode-start");
+  }
+
+  leaveStart() {
+    this._closeStart();
+    this.reload(false);
+  }
+
+  enterDiff(meta) {
+    this.version = meta.version;
+    this.sheetIdx = 0;
+    this.sel = -1;
+    this.diff = null;
+    this.leaveStart();
+  }
+
+  overlay(msg) {
+    const o = $("#overlay");
+    if (!msg) return o.classList.add("hidden");
+    o.querySelector(".ov-text").textContent = msg;
+    o.classList.remove("hidden");
+  }
+
   _viewHost() {
+    if (this.start) this._closeStart();
     if (this.view) {
       this.view.destroy();
       this.view = null;
@@ -180,6 +227,7 @@ class App {
 
   // -------------------------------------------------------------- toolbar
   _bind() {
+    $("#btn-open").onclick = () => this.showStart();
     $("#btn-prev").onclick = () => this.go(-1);
     $("#btn-next").onclick = () => this.go(1);
     $("#btn-first").onclick = () => this.goEdge(false);
@@ -250,6 +298,7 @@ class App {
   }
 
   _onKey(e) {
+    if (this.mode === "start") return;
     const tag = e.target.tagName;
     if (tag === "INPUT" || tag === "TEXTAREA") return;
     const k = e.key;

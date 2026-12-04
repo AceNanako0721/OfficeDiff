@@ -21,6 +21,7 @@ from typing import Any, Callable
 from urllib.parse import unquote, urlparse
 
 from .core.options import DiffOptions
+from .files import PickerUnavailable, Recent, UploadStore, clean_path, pick_file, stat_file
 
 WEB_DIR = Path(__file__).parent / "web"
 
@@ -82,6 +83,8 @@ class Session:
         self.right = right
         self.kind = demo["kind"] if demo else (detect_kind(left, right) if left and right else None)
         self._stamp: tuple | None = None
+        self.uploads = UploadStore()
+        self.recent = Recent()
 
     # ---- computing -------------------------------------------------------
     def _stamps(self) -> tuple:
@@ -141,6 +144,7 @@ class Session:
                 "error": self.error,
                 "computed_at": self.computed_at,
                 "demo": self.demo is not None,
+                "uploaded": {"left": self.uploads.owns(self.left), "right": self.uploads.owns(self.right)},
             }
 
     def diff_view(self) -> dict | None:
@@ -225,11 +229,16 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(sheet)
         if path == "/api/events":
             return self._events()
+        if path == "/api/recent":
+            return self._json(s.recent.list())
         self.send_error(HTTPStatus.NOT_FOUND)
 
     def do_POST(self) -> None:
-        path = urlparse(self.path).path
+        url = urlparse(self.path)
+        path = url.path
         s = self.session
+        if path == "/api/upload":
+            return self._upload(url.query)
         try:
             body = self._body()
         except (ValueError, UnicodeDecodeError):
@@ -249,18 +258,67 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(s.meta())
         if path == "/api/files":
             try:
-                left = Path(body["left"]).expanduser()
-                right = Path(body["right"]).expanduser()
-                if not left.is_file() or not right.is_file():
-                    raise ValueError("文件不存在")
+                left = clean_path(body.get("left", ""))
+                right = clean_path(body.get("right", ""))
+                stat_file(left)
+                stat_file(right)
                 kind = detect_kind(left, right)
-            except (KeyError, ValueError) as e:
+            except ValueError as e:
                 return self._json({"error": str(e)}, 400)
             with s.lock:
                 s.left, s.right, s.kind = left, right, kind
             s.recompute()
+            if not s.error and not (s.uploads.owns(left) or s.uploads.owns(right)):
+                s.recent.add(left, right, kind)
             return self._json(s.meta())
+        if path == "/api/stat":
+            try:
+                return self._json(stat_file(clean_path(body.get("path", ""))))
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
+        if path == "/api/pick":
+            side = "左侧（旧）" if body.get("side") == "left" else "右侧（新）"
+            cur = body.get("current") or ""
+            init = str(clean_path(cur).parent) if cur else ""
+            try:
+                picked = pick_file(f"选择{side}文件", init)
+            except PickerUnavailable:
+                return self._json({"error": "picker_unavailable"}, 501)
+            if not picked:
+                return self._json({"path": None})
+            try:
+                return self._json(stat_file(Path(picked)))
+            except ValueError as e:
+                return self._json({"error": str(e)}, 400)
         self.send_error(HTTPStatus.NOT_FOUND)
+
+    def _upload(self, query: str) -> None:
+        from urllib.parse import parse_qs
+
+        name = (parse_qs(query).get("name") or ["upload"])[0]
+        n = int(self.headers.get("Content-Length") or 0)
+        remaining = [n]
+
+        def chunks():
+            while remaining[0] > 0:
+                b = self.rfile.read(min(remaining[0], 1 << 20))
+                if not b:
+                    break
+                remaining[0] -= len(b)
+                yield b
+
+        try:
+            if self.session.demo is not None:
+                raise ValueError("demo 模式不支持该操作")
+            p = self.session.uploads.save(name, chunks(), n)
+            info = stat_file(p)
+        except ValueError as e:
+            # drain the body so the client sees the JSON error
+            for _ in chunks():
+                pass
+            return self._json({"error": str(e)}, 400)
+        info["uploaded"] = True
+        return self._json(info)
 
     def _events(self) -> None:
         s = self.session
