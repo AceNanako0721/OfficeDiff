@@ -117,3 +117,40 @@ def test_pick_without_gui_reports_unavailable(srv, monkeypatch):
 
 def test_clean_path():
     assert str(clean_path('  "C:\\a b\\x.xlsx" ')) == "C:\\a b\\x.xlsx"
+
+
+def test_quit_stops_server(tmp_path):
+    s = Session(None, None)
+    s.recompute()
+    httpd = make_server(s)
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    base = f"http://127.0.0.1:{httpd.server_address[1]}"
+    assert call(base + "/api/quit", {})[1] == {"ok": True}
+    t.join(timeout=5)
+    assert not t.is_alive()
+    httpd.server_close()
+
+
+def test_exit_when_closed_after_last_page(tmp_path):
+    import time as _t
+
+    from officediff.server import exit_when_closed
+
+    s = Session(None, None)
+    s.recompute()
+    httpd = make_server(s)
+    t = threading.Thread(target=httpd.serve_forever, daemon=True)
+    t.start()
+    w = threading.Thread(target=exit_when_closed, args=(s, httpd, 1.0, 60.0), daemon=True)
+    w.start()
+    # a page connects, then goes away
+    with s.lock:
+        s.clients, s.ever_connected, s.last_client_change = 1, True, _t.monotonic()
+    _t.sleep(2.5)
+    assert t.is_alive()  # still a page open
+    with s.lock:
+        s.clients, s.last_client_change = 0, _t.monotonic()
+    t.join(timeout=8)
+    assert not t.is_alive()
+    httpd.server_close()

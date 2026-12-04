@@ -12,11 +12,24 @@ Beyond Compare 式的 **Excel / Word 并排比较浏览器**，连格式一起�
 
 需要 Python 3.11+。
 
+**发布包（Windows 推荐）**：从 Releases 下载 zip，**解压前**右键 → 属性 → 勾选"解除锁定"（或 PowerShell：`Unblock-File <zip>`），解压后双击 `OfficeDiff.pyw`。浏览器会打开选择文件页面，无需 pip 安装。也可以双击 `OfficeDiff.bat`，它会自动寻找 `py` / `python3` / `python` 等可用的 Python。详见包内 `使用说明.md`。
+
+**pip 安装**：
+
+```bash
+py -m pip install --user https://github.com/AceNanako0721/OfficeDiff/archive/refs/tags/v0.3.0.zip
+py -m officediff                    # 打开浏览器，在页面上选择两个文件
+py -m officediff old.xlsx new.xlsx  # 直接比较
+```
+
+（`py` 可换成 `python` / `python3`。）
+
+**源码运行**：
+
 ```bash
 python -m venv .venv
 .venv/bin/pip install -e .          # Windows: .venv\Scripts\pip install -e .
-officediff                          # 打开浏览器，在页面上选择两个文件
-officediff old.xlsx new.xlsx        # 直接比较
+officediff                          # 或 python -m officediff
 officediff old.docx new.docx --no-browser --port 8800
 officediff old.xlsx new.xlsx --json diff.json   # 只输出 JSON
 ```
@@ -36,4 +49,4 @@ MIT
 
 ## 发布包
 
-`packaging/build_release.sh` 会在 `dist/`（可用环境变量 `RELEASES_DIR` 指定）生成 `OfficeDiff-v<版本>/` 和对应的 zip：包含源码、内置的 openpyxl，以及 `OfficeDiff.bat`（Windows，把两个文件拖到上面即可）。目标电脑只需要 Python 3.11+。用法见包内的 `使用说明.md`。
+`packaging/build_release.sh` 会在 `dist/`（可用环境变量 `RELEASES_DIR` 指定）生成 `OfficeDiff-v<版本>/` 和对应的 zip：包含源码、内置的 openpyxl，以及 `OfficeDiff.pyw` / `OfficeDiff.bat` 启动器。目标电脑只需要 Python 3.11+。用法见包内的 `使用说明.md`。

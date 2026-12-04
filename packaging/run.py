@@ -1,6 +1,11 @@
-"""OfficeDiff launcher for the release package (no pip install needed).
+#!/usr/bin/env python3
+"""OfficeDiff launcher with a console window (shows progress and errors).
 
-Usage:  python run.py OLD_FILE NEW_FILE [options]
+    python run.py                  open the start page in your browser
+    python run.py OLD NEW          compare two files right away
+
+Close the console window (or press Ctrl+C) to quit.  For a launch without a
+console window, double-click OfficeDiff.pyw instead.
 """
 import os
 import sys

@@ -13,7 +13,7 @@ trap 'rm -rf "$TMP"' EXIT
 mkdir -p "$R/vendor"
 git archive HEAD officediff LICENSE README.md docs | tar -x -C "$R"
 for w in "$TMP"/*.whl; do python3 -m zipfile -e "$w" "$R/vendor"; done
-cp packaging/run.py packaging/OfficeDiff.bat packaging/officediff.sh packaging/使用说明.md "$R/"
+cp packaging/run.py packaging/OfficeDiff.pyw packaging/OfficeDiff.bat packaging/officediff.sh packaging/使用说明.md "$R/"
 cat > "$R/release.json" <<JSON
 {
   "name": "OfficeDiff",
@@ -23,7 +23,7 @@ cat > "$R/release.json" <<JSON
   "python": ">=3.11",
   "platforms": ["windows", "linux", "macos"],
   "vendored": {"openpyxl": "3.1.5", "et_xmlfile": "2.0.0"},
-  "entry": ["OfficeDiff.bat", "officediff.sh", "run.py"],
+  "entry": ["OfficeDiff.pyw", "OfficeDiff.bat", "officediff.sh", "run.py"],
   "repository": "AceNanako0721/OfficeDiff"
 }
 JSON

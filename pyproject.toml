@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "officediff"
-version = "0.2.0"
+version = "0.3.0"
 description = "Beyond-Compare-style side-by-side diff viewer for Excel and Word files, formatting included"
 readme = "README.md"
 requires-python = ">=3.11"
