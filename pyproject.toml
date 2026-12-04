@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "officediff"
+version = "0.1.0"
+description = "Beyond-Compare-style side-by-side diff viewer for Excel and Word files, formatting included"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+dependencies = ["openpyxl>=3.1"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+officediff = "officediff.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["officediff*"]
+
+[tool.setuptools.package-data]
+officediff = ["web/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

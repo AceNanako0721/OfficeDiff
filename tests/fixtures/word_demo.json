@@ -1,0 +1,2075 @@
+{
+ "kind": "word",
+ "summary": {
+  "blocks": 36,
+  "modified": 5,
+  "added": 2,
+  "removed": 2,
+  "format": 4
+ },
+ "rstyles": [
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 10.5
+  },
+  {
+   "font.ascii": "Calibri Light",
+   "font.eastAsia": "等线 Light",
+   "font.size": 22,
+   "font.color": "#1F3864"
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 16,
+   "font.bold": true,
+   "font.color": "#2F5496"
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 13,
+   "font.bold": true,
+   "font.color": "#2F5496"
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 10.5,
+   "font.bold": true
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 10.5,
+   "font.bold": true,
+   "font.color": "#C00000"
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 10.5,
+   "font.italic": true
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 9,
+   "font.color": "#7F7F7F"
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 16,
+   "font.bold": true,
+   "font.color": "#C55A11"
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 10.5,
+   "font.highlight": "#FFFF00"
+  },
+  {
+   "font.ascii": "Consolas",
+   "font.eastAsia": "等线",
+   "font.size": 10,
+   "font.shading": "#F2F2F2"
+  },
+  {
+   "font.ascii": "Calibri",
+   "font.eastAsia": "等线",
+   "font.size": 10.5,
+   "font.underline": "single",
+   "font.color": "#0563C1"
+  }
+ ],
+ "pstyles": [
+  {
+   "para.style": "Normal",
+   "para.spacing.after": 8,
+   "para.spacing.line": 1.08,
+   "para.spacing.lineRule": "auto",
+   "para.align": "both"
+  },
+  {
+   "para.style": "Title",
+   "para.align": "center",
+   "para.spacing.after": 12
+  },
+  {
+   "para.style": "Heading 1",
+   "para.spacing.before": 12,
+   "para.spacing.after": 6,
+   "para.keepNext": true,
+   "para.outline": 0
+  },
+  {
+   "para.style": "Heading 2",
+   "para.spacing.before": 8,
+   "para.spacing.after": 4,
+   "para.keepNext": true,
+   "para.outline": 1
+  },
+  {
+   "para.style": "List Paragraph",
+   "para.indent.left": 21,
+   "para.indent.hanging": 21,
+   "para.spacing.after": 4
+  },
+  {
+   "para.style": "Normal",
+   "para.align": "right",
+   "para.spacing.after": 8
+  },
+  {
+   "para.style": "Normal",
+   "para.align": "left",
+   "para.spacing.after": 8
+  },
+  {
+   "para.style": "Header",
+   "para.align": "center"
+  },
+  {
+   "para.style": "Normal",
+   "para.spacing.after": 0,
+   "para.align": "left"
+  },
+  {
+   "para.style": "Quote",
+   "para.indent.left": 28,
+   "para.indent.right": 28,
+   "para.shading": "#F2F2F2",
+   "para.spacing.after": 8
+  }
+ ],
+ "parts": [
+  {
+   "part": "body",
+   "label": "正文",
+   "items": [
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 1,
+      "label": null,
+      "segs": [
+       {
+        "t": "项目进度报告 Project Status Report",
+        "s": 1,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 1,
+      "label": null,
+      "segs": [
+       {
+        "t": "项目进度报告 Project Status Report",
+        "s": 1,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "modified",
+     "fmt_only": true,
+     "l": {
+      "ps": 6,
+      "label": null,
+      "segs": [
+       {
+        "t": "编制：技术部 · 2026 年 12 月",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 5,
+      "label": null,
+      "segs": [
+       {
+        "t": "编制：技术部 · 2026 年 12 月",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": [
+      {
+       "prop": "para.align",
+       "l": "left",
+       "r": "right"
+      }
+     ]
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 2,
+      "label": null,
+      "segs": [
+       {
+        "t": "1. 概要 Overview",
+        "s": 2,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 2,
+      "label": null,
+      "segs": [
+       {
+        "t": "1. 概要 Overview",
+        "s": 2,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "modified",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "本季度共完成 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "12",
+        "s": 0,
+        "d": "del"
+       },
+       {
+        "t": " 个里程碑，整体进度",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "符合",
+        "s": 0,
+        "d": "del"
+       },
+       {
+        "t": "预期。The team delivered the API ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "on schedule.",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "本季度共完成 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "14",
+        "s": 0,
+        "d": "ins"
+       },
+       {
+        "t": " 个里程碑，整体进度",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "略超",
+        "s": 0,
+        "d": "ins"
+       },
+       {
+        "t": "预期。The team delivered the API ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "and SDK ",
+        "s": 0,
+        "d": "ins"
+       },
+       {
+        "t": "on schedule.",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "modified",
+     "fmt_only": true,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "关键风险：",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "供应商交付延迟",
+        "s": 0,
+        "d": "fmt",
+        "c": [
+         {
+          "prop": "font.bold",
+          "l": null,
+          "r": true
+         },
+         {
+          "prop": "font.color",
+          "l": null,
+          "r": "#C00000"
+         }
+        ]
+       },
+       {
+        "t": "，可能影响 1 月份的硬件到货。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "关键风险：",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "供应商交付延迟",
+        "s": 5,
+        "d": "fmt",
+        "c": [
+         {
+          "prop": "font.bold",
+          "l": null,
+          "r": true
+         },
+         {
+          "prop": "font.color",
+          "l": null,
+          "r": "#C00000"
+         }
+        ]
+       },
+       {
+        "t": "，可能影响 1 月份的硬件到货。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "详细数据见附表。所有金额均为含税价，汇率按 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "7.12",
+        "s": 10,
+        "d": "eq"
+       },
+       {
+        "t": " 计算。参见 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "内部仪表盘",
+        "s": 11,
+        "d": "eq"
+       },
+       {
+        "t": "。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "详细数据见附表。所有金额均为含税价，汇率按 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "7.12",
+        "s": 10,
+        "d": "eq"
+       },
+       {
+        "t": " 计算。参见 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "内部仪表盘",
+        "s": 11,
+        "d": "eq"
+       },
+       {
+        "t": "。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 3,
+      "label": null,
+      "segs": [
+       {
+        "t": "1.1 里程碑 Milestones",
+        "s": 3,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 3,
+      "label": null,
+      "segs": [
+       {
+        "t": "1.1 里程碑 Milestones",
+        "s": 3,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 4,
+      "label": "1.",
+      "segs": [
+       {
+        "t": "需求评审完成（10 月 8 日）",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 4,
+      "label": "1.",
+      "segs": [
+       {
+        "t": "需求评审完成（10 月 8 日）",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "modified",
+     "fmt_only": false,
+     "l": {
+      "ps": 4,
+      "label": "2.",
+      "segs": [
+       {
+        "t": "后端 API ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "测试",
+        "s": 0,
+        "d": "del"
+       },
+       {
+        "t": "上线（11 月 2 日）",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 4,
+      "label": "2.",
+      "segs": [
+       {
+        "t": "后端 API ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "正式",
+        "s": 0,
+        "d": "ins"
+       },
+       {
+        "t": "上线（11 月 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "1",
+        "s": 0,
+        "d": "ins"
+       },
+       {
+        "t": "2 日）",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "removed",
+     "fmt_only": false,
+     "l": {
+      "ps": 4,
+      "label": "3.",
+      "segs": [
+       {
+        "t": "旧版客户端停止维护",
+        "s": 0,
+        "d": "del"
+       }
+      ]
+     },
+     "r": null,
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "modified",
+     "fmt_only": true,
+     "l": {
+      "ps": 4,
+      "label": "4.",
+      "segs": [
+       {
+        "t": "移动端 Beta 发布",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 4,
+      "label": "3.",
+      "segs": [
+       {
+        "t": "移动端 Beta 发布",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": [
+      {
+       "prop": "label",
+       "l": "4.",
+       "r": "3."
+      }
+     ]
+    },
+    {
+     "kind": "p",
+     "status": "added",
+     "fmt_only": false,
+     "l": null,
+     "r": {
+      "ps": 4,
+      "label": "4.",
+      "segs": [
+       {
+        "t": "SDK 1.0 发布（12 月 1 日）",
+        "s": 0,
+        "d": "ins"
+       },
+       {
+        "t": " 新增",
+        "s": 4,
+        "d": "ins"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 1 周例行记录：完成了日常运维与缺陷修复，共关闭工单 12 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 1 周例行记录：完成了日常运维与缺陷修复，共关闭工单 12 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 2 周例行记录：完成了日常运维与缺陷修复，共关闭工单 15 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 2 周例行记录：完成了日常运维与缺陷修复，共关闭工单 15 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 3 周例行记录：完成了日常运维与缺陷修复，共关闭工单 18 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 3 周例行记录：完成了日常运维与缺陷修复，共关闭工单 18 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 4 周例行记录：完成了日常运维与缺陷修复，共关闭工单 21 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 4 周例行记录：完成了日常运维与缺陷修复，共关闭工单 21 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 5 周例行记录：完成了日常运维与缺陷修复，共关闭工单 24 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 5 周例行记录：完成了日常运维与缺陷修复，共关闭工单 24 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 6 周例行记录：完成了日常运维与缺陷修复，共关闭工单 27 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 6 周例行记录：完成了日常运维与缺陷修复，共关闭工单 27 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 7 周例行记录：完成了日常运维与缺陷修复，共关闭工单 30 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 7 周例行记录：完成了日常运维与缺陷修复，共关闭工单 30 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 8 周例行记录：完成了日常运维与缺陷修复，共关闭工单 33 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 8 周例行记录：完成了日常运维与缺陷修复，共关闭工单 33 个。Routine maintenance continued; no incidents were reported during this period. 所有服务的可用性保持在 99.9% 以上。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 3,
+      "label": null,
+      "segs": [
+       {
+        "t": "1.2 任务分配 Assignments",
+        "s": 3,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 3,
+      "label": null,
+      "segs": [
+       {
+        "t": "1.2 任务分配 Assignments",
+        "s": 3,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "tbl",
+     "status": "modified",
+     "fmt_only": false,
+     "changes": [],
+     "rows": [
+      {
+       "status": "same",
+       "cells": [
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": "#D9E2F3",
+          "width": 3000
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": "#D9E2F3",
+          "width": 3000
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "任务",
+              "s": 4,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "任务",
+              "s": 4,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": "#D9E2F3",
+          "width": 1800
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": "#D9E2F3",
+          "width": 1800
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "负责人",
+              "s": 4,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "负责人",
+              "s": 4,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": "#D9E2F3",
+          "width": 2200
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": "#D9E2F3",
+          "width": 2200
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "状态",
+              "s": 4,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "状态",
+              "s": 4,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "status": "same",
+       "cells": [
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 3000
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 3000
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "数据库迁移 DB migration",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "数据库迁移 DB migration",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 1800
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 1800
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "李娜",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "李娜",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 2200
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 2200
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "已完成",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "已完成",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "status": "modified",
+       "cells": [
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 3000
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 3000
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "前端重构",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "前端重构",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 1800
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 1800
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "王强",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "王强",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 2200
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 2200
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "modified",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "进行中",
+              "s": 0,
+              "d": "del"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "已完成",
+              "s": 0,
+              "d": "ins"
+             },
+             {
+              "t": " ✓",
+              "s": 4,
+              "d": "ins"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "status": "same",
+       "cells": [
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 3000
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 3000
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "性能压测",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "性能压测",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 1800
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 1800
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "赵敏",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "赵敏",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 2200
+         },
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 2200
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "same",
+           "fmt_only": false,
+           "l": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "未开始",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "未开始",
+              "s": 0,
+              "d": "eq"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        }
+       ]
+      },
+      {
+       "status": "added",
+       "cells": [
+        {
+         "l": null,
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 3000
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "added",
+           "fmt_only": false,
+           "l": null,
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "安全审计 Security audit",
+              "s": 0,
+              "d": "ins"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": null,
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 1800
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "added",
+           "fmt_only": false,
+           "l": null,
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "陈杰",
+              "s": 0,
+              "d": "ins"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        },
+        {
+         "l": null,
+         "r": {
+          "span": 1,
+          "vmerge": null,
+          "shading": null,
+          "width": 2200
+         },
+         "items": [
+          {
+           "kind": "p",
+           "status": "added",
+           "fmt_only": false,
+           "l": null,
+           "r": {
+            "ps": 8,
+            "label": null,
+            "segs": [
+             {
+              "t": "计划中",
+              "s": 0,
+              "d": "ins"
+             }
+            ]
+           },
+           "changes": []
+          }
+         ]
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "提示：",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "\t",
+        "s": 0,
+        "d": "eq",
+        "obj": "tab"
+       },
+       {
+        "t": "表格中的状态每周五更新。",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "\n",
+        "s": 0,
+        "d": "eq",
+        "obj": "break"
+       },
+       {
+        "t": "Status is refreshed every Friday.",
+        "s": 6,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "提示：",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "\t",
+        "s": 0,
+        "d": "eq",
+        "obj": "tab"
+       },
+       {
+        "t": "表格中的状态每周五更新。",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "\n",
+        "s": 0,
+        "d": "eq",
+        "obj": "break"
+       },
+       {
+        "t": "Status is refreshed every Friday.",
+        "s": 6,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 9,
+      "label": null,
+      "segs": [
+       {
+        "t": "“质量是团队共同的责任。” —— 内部原则",
+        "s": 6,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 9,
+      "label": null,
+      "segs": [
+       {
+        "t": "“质量是团队共同的责任。” —— 内部原则",
+        "s": 6,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "modified",
+     "fmt_only": true,
+     "l": {
+      "ps": 2,
+      "label": null,
+      "segs": [
+       {
+        "t": "2. 下一步计划 Next Steps",
+        "s": 2,
+        "d": "fmt",
+        "c": [
+         {
+          "prop": "font.color",
+          "l": "#2F5496",
+          "r": "#C55A11"
+         }
+        ]
+       }
+      ]
+     },
+     "r": {
+      "ps": 2,
+      "label": null,
+      "segs": [
+       {
+        "t": "2. 下一步计划 Next Steps",
+        "s": 8,
+        "d": "fmt",
+        "c": [
+         {
+          "prop": "font.color",
+          "l": "#2F5496",
+          "r": "#C55A11"
+         }
+        ]
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "modified",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "1 月份重点：",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "完成移动端正式版",
+        "s": 0,
+        "d": "del"
+       },
+       {
+        "t": "，并启动海外部署。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "1 月份重点：",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "完成移动端正式版与 SDK 文档",
+        "s": 0,
+        "d": "ins"
+       },
+       {
+        "t": "，并启动海外部署",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "（新加坡、法兰克福）",
+        "s": 9,
+        "d": "ins"
+       },
+       {
+        "t": "。",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": [
+      {
+       "prop": "para.spacing.after",
+       "l": 8,
+       "r": 12
+      }
+     ]
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "[图片]",
+        "s": 0,
+        "d": "eq",
+        "obj": "image",
+        "hash": "a1b2c3"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "[图片]",
+        "s": 0,
+        "d": "eq",
+        "obj": "image",
+        "hash": "a1b2c3"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "removed",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附录 A（已删除）：旧版接口列表，详见 Confluence。",
+        "s": 7,
+        "d": "del"
+       }
+      ]
+     },
+     "r": null,
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 1：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 1：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 2：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 2：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 3：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 3：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 4：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 4：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 5：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附注 5：本文件仅供内部使用，请勿外传。This document is for internal use only.",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    },
+    {
+     "kind": "p",
+     "status": "added",
+     "fmt_only": false,
+     "l": null,
+     "r": {
+      "ps": 0,
+      "label": null,
+      "segs": [
+       {
+        "t": "附录 B：SDK 快速入门 ",
+        "s": 0,
+        "d": "ins"
+       },
+       {
+        "t": "pip install acme-sdk",
+        "s": 10,
+        "d": "ins"
+       }
+      ]
+     },
+     "changes": []
+    }
+   ]
+  },
+  {
+   "part": "header",
+   "label": "页眉",
+   "items": [
+    {
+     "kind": "p",
+     "status": "modified",
+     "fmt_only": false,
+     "l": {
+      "ps": 7,
+      "label": null,
+      "segs": [
+       {
+        "t": "机密 · 内部资料",
+        "s": 7,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 7,
+      "label": null,
+      "segs": [
+       {
+        "t": "机密 · 内部资料",
+        "s": 7,
+        "d": "eq"
+       },
+       {
+        "t": " · v2",
+        "s": 7,
+        "d": "ins"
+       }
+      ]
+     },
+     "changes": []
+    }
+   ]
+  },
+  {
+   "part": "footer",
+   "label": "页脚",
+   "items": [
+    {
+     "kind": "p",
+     "status": "same",
+     "fmt_only": false,
+     "l": {
+      "ps": 7,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "1",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": " 页",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "r": {
+      "ps": 7,
+      "label": null,
+      "segs": [
+       {
+        "t": "第 ",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": "1",
+        "s": 0,
+        "d": "eq"
+       },
+       {
+        "t": " 页",
+        "s": 0,
+        "d": "eq"
+       }
+      ]
+     },
+     "changes": []
+    }
+   ]
+  }
+ ]
+}

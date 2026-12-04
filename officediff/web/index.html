@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OfficeDiff</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<header class="toolbar" id="toolbar">
+  <div class="brand" title="OfficeDiff">OfficeDiff</div>
+  <div class="tb-group">
+    <button id="btn-first" class="tb-btn icon" title="第一处差异（Home）"><svg viewBox="0 0 16 16"><path d="M3 3h2v10H3zM13 12 7 8l6-4z"/></svg></button>
+    <button id="btn-prev" class="tb-btn" title="上一处差异（Alt+↑ / F7 / P）"><svg viewBox="0 0 16 16"><path d="M8 3 2 10h12z"/></svg>上一处</button>
+    <button id="btn-next" class="tb-btn" title="下一处差异（Alt+↓ / F8 / N）"><svg viewBox="0 0 16 16"><path d="M8 13 2 6h12z"/></svg>下一处</button>
+    <button id="btn-last" class="tb-btn icon" title="最后一处差异（End）"><svg viewBox="0 0 16 16"><path d="M11 3h2v10h-2zM3 4l6 4-6 4z"/></svg></button>
+    <span id="counter" class="counter">—</span>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group seg" id="filter" role="radiogroup" aria-label="过滤">
+    <button data-f="all" class="on" title="显示全部行">全部</button>
+    <button data-f="diff" title="只显示有差异的行">仅差异</button>
+    <button data-f="same" title="只显示相同的行">仅相同</button>
+  </div>
+  <div class="tb-sep"></div>
+  <div class="tb-group">
+    <button id="btn-swap" class="tb-btn" title="左右互换"><svg viewBox="0 0 16 16"><path d="M2 5h9V2l4 4-4 4V7H2zM14 11H5v3l-4-4 4-4v3h9z"/></svg>互换</button>
+    <div class="popwrap">
+      <button id="btn-opts" class="tb-btn" title="比较选项"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/><circle cx="5" cy="4" r="1.8"/><circle cx="11" cy="8" r="1.8"/><circle cx="7" cy="12" r="1.8"/></svg>选项</button>
+      <div id="opts-pop" class="popover hidden">
+        <div class="pop-title">比较选项</div>
+        <label><input type="checkbox" data-opt="ignore_case"> 忽略大小写</label>
+        <label><input type="checkbox" data-opt="ignore_whitespace"> 忽略空白差异</label>
+        <label><input type="checkbox" data-opt="values_only"> 只比较值（忽略格式）</label>
+        <label><input type="checkbox" data-opt="compare_formulas"> 比较公式文本</label>
+        <label class="col">忽略的属性（逗号分隔，如 font.name, border）
+          <input type="text" id="opt-ignored" placeholder="font.name, protection">
+        </label>
+        <div class="pop-actions"><button id="opts-apply" class="tb-btn primary">应用并重新比较</button></div>
+      </div>
+    </div>
+  </div>
+  <div class="tb-spacer"></div>
+  <div id="status" class="status"></div>
+</header>
+<div id="banner" class="banner hidden"></div>
+<div class="filebar" id="filebar">
+  <div class="file" id="file-l"></div>
+  <div class="file-gap"></div>
+  <div class="file" id="file-r"></div>
+</div>
+<div id="sheetbar" class="sheetbar hidden"></div>
+<main id="view" class="view"><div class="loading">正在加载…</div></main>
+<nav id="tabs" class="tabs hidden"></nav>
+<div id="details-resizer" class="resizer" title="拖动调整高度"></div>
+<section id="details" class="details">
+  <div class="details-head"><span id="details-title">详情</span><button id="details-toggle" class="tb-btn small" title="折叠/展开详情">▾</button></div>
+  <div id="details-body" class="details-body"></div>
+</section>
+<footer class="statusbar">
+  <div class="legend">
+    <span><i class="lg lg-removed"></i>删除</span>
+    <span><i class="lg lg-added"></i>新增</span>
+    <span><i class="lg lg-mod"></i>内容修改</span>
+    <span><i class="lg lg-fmt"></i>仅格式</span>
+    <span><i class="lg lg-gap"></i>另一侧无此行</span>
+  </div>
+  <div id="summary" class="summary"></div>
+  <div class="keys">Alt+↑/↓ · F7/F8 · N/P 跳转差异</div>
+</footer>
+<div id="toast" class="toast"></div>
+<div id="tooltip" class="tooltip hidden"></div>
+<script type="module" src="/static/app.js"></script>
+</body>
+</html>
