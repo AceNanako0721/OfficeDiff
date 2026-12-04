@@ -84,6 +84,9 @@ class Session:
         self.kind = demo["kind"] if demo else (detect_kind(left, right) if left and right else None)
         self._stamp: tuple | None = None
         self.uploads = UploadStore()
+        self.clients = 0  # open browser pages (SSE connections)
+        self.ever_connected = False
+        self.last_client_change = time.monotonic()
         self.recent = Recent()
 
     # ---- computing -------------------------------------------------------
@@ -239,6 +242,10 @@ class Handler(BaseHTTPRequestHandler):
         s = self.session
         if path == "/api/upload":
             return self._upload(url.query)
+        if path == "/api/quit":
+            self._json({"ok": True})
+            threading.Thread(target=self.server.shutdown, daemon=True).start()
+            return
         try:
             body = self._body()
         except (ValueError, UnicodeDecodeError):
@@ -328,12 +335,16 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Connection", "keep-alive")
         self.end_headers()
         seen = s.version
+        with s.lock:
+            s.clients += 1
+            s.ever_connected = True
+            s.last_client_change = time.monotonic()
         try:
             self.wfile.write(f"event: update\ndata: {json.dumps({'version': seen})}\n\n".encode())
             self.wfile.flush()
             while True:
                 with s.cond:
-                    s.cond.wait_for(lambda: s.version != seen, timeout=15)
+                    s.cond.wait_for(lambda: s.version != seen, timeout=5)
                     version = s.version
                 if version != seen:
                     seen = version
@@ -343,6 +354,24 @@ class Handler(BaseHTTPRequestHandler):
                 self.wfile.write(msg.encode())
                 self.wfile.flush()
         except (BrokenPipeError, ConnectionResetError, OSError):
+            return
+        finally:
+            with s.lock:
+                s.clients -= 1
+                s.last_client_change = time.monotonic()
+
+
+def exit_when_closed(session: Session, httpd, grace: float = 10.0, first: float = 300.0) -> None:
+    """Shut the server down once no browser page has been open for ``grace``
+    seconds (or none connected within ``first`` seconds).  For launches
+    without a console window, where closing the page is the natural "quit"."""
+    while True:
+        time.sleep(2)
+        with session.lock:
+            idle = time.monotonic() - session.last_client_change
+            n, seen = session.clients, session.ever_connected
+        if n == 0 and idle > (grace if seen else first):
+            httpd.shutdown()
             return
 
 

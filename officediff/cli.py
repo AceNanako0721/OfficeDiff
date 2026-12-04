@@ -11,7 +11,7 @@ from pathlib import Path
 
 from . import __version__
 from .core.options import DiffOptions
-from .server import Session, make_server
+from .server import Session, exit_when_closed, make_server
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -25,6 +25,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--host", default="127.0.0.1")
     p.add_argument("--no-browser", action="store_true", help="不自动打开浏览器")
     p.add_argument("--no-watch", action="store_true", help="不监视文件变化")
+    p.add_argument("--exit-when-closed", action="store_true",
+                   help="浏览器页面全部关闭后自动退出（无控制台窗口启动时使用）")
     p.add_argument("--json", metavar="OUT", help="只计算差异并把 JSON 写到 OUT（- 为标准输出），不启动服务")
     p.add_argument("--demo", metavar="RESULT_JSON", help="直接展示一个预先生成的结果 JSON（前端开发用）")
     p.add_argument("--ignore-case", action="store_true")
@@ -90,6 +92,8 @@ def main(argv: list[str] | None = None) -> int:
     print(f"OfficeDiff {__version__}  {url}   （Ctrl+C 退出）")
     if not args.no_watch:
         threading.Thread(target=session.watch_forever, daemon=True).start()
+    if args.exit_when_closed:
+        threading.Thread(target=exit_when_closed, args=(session, httpd), daemon=True).start()
     if not args.no_browser:
         threading.Timer(0.3, webbrowser.open, args=(url,)).start()
     try:

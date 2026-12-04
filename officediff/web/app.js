@@ -110,6 +110,15 @@ class App {
     this.leaveStart();
   }
 
+  async quit() {
+    this.quitting = true;
+    try { await fetch("/api/quit", { method: "POST" }); } catch { /* already gone */ }
+    if (this.es) this.es.close();
+    document.body.innerHTML =
+      `<div class="quit-note"><div class="brand">OfficeDiff</div><p>已退出，可以关闭此页面。</p><p class="muted">需要再次使用时，重新启动 OfficeDiff 即可。</p></div>`;
+    document.title = "OfficeDiff（已退出）";
+  }
+
   overlay(msg) {
     const o = $("#overlay");
     if (!msg) return o.classList.add("hidden");
@@ -228,6 +237,7 @@ class App {
   // -------------------------------------------------------------- toolbar
   _bind() {
     $("#btn-open").onclick = () => this.showStart();
+    $("#btn-quit").onclick = () => this.quit();
     $("#btn-prev").onclick = () => this.go(-1);
     $("#btn-next").onclick = () => this.go(1);
     $("#btn-first").onclick = () => this.goEdge(false);
@@ -469,6 +479,7 @@ class App {
     });
     es.onerror = () => {
       es.close();
+      if (this.quitting) return;
       this._lost = true;
       this.status("与服务的连接已断开，正在重连…", true);
       clearTimeout(this._rc);
