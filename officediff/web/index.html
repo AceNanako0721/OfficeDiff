@@ -10,21 +10,23 @@
 <body>
 <header class="toolbar" id="toolbar">
   <div class="brand" title="OfficeDiff">OfficeDiff</div>
-  <div class="tb-group">
+  <button id="btn-open" class="tb-btn" title="选择要比较的文件"><svg viewBox="0 0 16 16"><path d="M1 3h5l2 2h7v8H1z"/></svg>打开…</button>
+  <div class="tb-sep diff-only"></div>
+  <div class="tb-group diff-only">
     <button id="btn-first" class="tb-btn icon" title="第一处差异（Home）"><svg viewBox="0 0 16 16"><path d="M3 3h2v10H3zM13 12 7 8l6-4z"/></svg></button>
     <button id="btn-prev" class="tb-btn" title="上一处差异（Alt+↑ / F7 / P）"><svg viewBox="0 0 16 16"><path d="M8 3 2 10h12z"/></svg>上一处</button>
     <button id="btn-next" class="tb-btn" title="下一处差异（Alt+↓ / F8 / N）"><svg viewBox="0 0 16 16"><path d="M8 13 2 6h12z"/></svg>下一处</button>
     <button id="btn-last" class="tb-btn icon" title="最后一处差异（End）"><svg viewBox="0 0 16 16"><path d="M11 3h2v10h-2zM3 4l6 4-6 4z"/></svg></button>
     <span id="counter" class="counter">—</span>
   </div>
-  <div class="tb-sep"></div>
-  <div class="tb-group seg" id="filter" role="radiogroup" aria-label="过滤">
+  <div class="tb-sep diff-only"></div>
+  <div class="tb-group seg diff-only" id="filter" role="radiogroup" aria-label="过滤">
     <button data-f="all" class="on" title="显示全部行">全部</button>
     <button data-f="diff" title="只显示有差异的行">仅差异</button>
     <button data-f="same" title="只显示相同的行">仅相同</button>
   </div>
-  <div class="tb-sep"></div>
-  <div class="tb-group">
+  <div class="tb-sep diff-only"></div>
+  <div class="tb-group diff-only">
     <button id="btn-swap" class="tb-btn" title="左右互换"><svg viewBox="0 0 16 16"><path d="M2 5h9V2l4 4-4 4V7H2zM14 11H5v3l-4-4 4-4v3h9z"/></svg>互换</button>
     <div class="popwrap">
       <button id="btn-opts" class="tb-btn" title="比较选项"><svg viewBox="0 0 16 16"><path d="M2 3h12v2H2zM2 7h12v2H2zM2 11h12v2H2z"/><circle cx="5" cy="4" r="1.8"/><circle cx="11" cy="8" r="1.8"/><circle cx="7" cy="12" r="1.8"/></svg>选项</button>
@@ -69,6 +71,7 @@
   <div id="summary" class="summary"></div>
   <div class="keys">Alt+↑/↓ · F7/F8 · N/P 跳转差异</div>
 </footer>
+<div id="overlay" class="overlay hidden"><div class="ov-box"><span class="spinner"></span><span class="ov-text"></span></div></div>
 <div id="toast" class="toast"></div>
 <div id="tooltip" class="tooltip hidden"></div>
 <script type="module" src="/static/app.js"></script>

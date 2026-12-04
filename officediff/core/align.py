@@ -40,13 +40,16 @@ def align(
     key: Callable[[T], Hashable] = lambda x: x,  # type: ignore[assignment,return-value]
     similarity: Callable[[T, T], float] | None = None,
     threshold: float = 0.5,
+    pair_equal_gaps: bool = False,
 ) -> list[Pair]:
     """Align two sequences.
 
     Returns pairs in display order.  ``(i, j)`` with both set means the items
     correspond (equal or modified); ``(i, None)`` is removed from left,
     ``(None, j)`` is added on right.  Within an unpaired gap removals are
-    emitted before additions, like a unified diff.
+    emitted before additions, like a unified diff.  With ``pair_equal_gaps``
+    a gap holding the same number of items on both sides is paired line by
+    line instead (shown as modified, the way Beyond Compare does).
     """
     lk = [key(x) for x in left]
     rk = [key(x) for x in right]
@@ -60,18 +63,19 @@ def align(
         elif tag == "insert":
             out.extend((None, j) for j in range(j1, j2))
         else:  # replace
-            out.extend(
-                _pair_region(left, right, range(i1, i2), range(j1, j2), similarity, threshold)
-            )
+            out.extend(_pair_region(left, right, range(i1, i2), range(j1, j2), similarity,
+                                    threshold, pair_equal_gaps))
     return out
 
 
-def _pair_region(left, right, li: range, rj: range, similarity, threshold) -> list[Pair]:
+def _pair_region(left, right, li: range, rj: range, similarity, threshold,
+                 pair_equal: bool = False) -> list[Pair]:
     n, m = len(li), len(rj)
+    flush = (lambda a, b: _flush(a, b, pair_equal))
     if similarity is None:
-        return _flush([i for i in li], [j for j in rj])
+        return flush([i for i in li], [j for j in rj])
     if n * m > _DP_LIMIT:
-        return _positional(left, right, li, rj, similarity, threshold)
+        return _positional(left, right, li, rj, similarity, threshold, flush)
 
     # DP maximising total similarity of an order-preserving pairing.
     sim = [[0.0] * m for _ in range(n)]
@@ -95,7 +99,7 @@ def _pair_region(left, right, li: range, rj: range, similarity, threshold) -> li
     a = b = 0
     while a < n and b < m:
         if sim[a][b] > 0 and score[a][b] == sim[a][b] + score[a + 1][b + 1]:
-            out.extend(_flush(pend_l, pend_r))
+            out.extend(flush(pend_l, pend_r))
             pend_l, pend_r = [], []
             out.append((li[a], rj[b]))
             a += 1
@@ -108,11 +112,12 @@ def _pair_region(left, right, li: range, rj: range, similarity, threshold) -> li
             b += 1
     pend_l.extend(li[a:])
     pend_r.extend(rj[b:])
-    out.extend(_flush(pend_l, pend_r))
+    out.extend(flush(pend_l, pend_r))
     return out
 
 
-def _positional(left, right, li, rj, similarity, threshold) -> list[Pair]:
+def _positional(left, right, li, rj, similarity, threshold, flush=None) -> list[Pair]:
+    flush = flush or _flush
     out: list[Pair] = []
     pend_l: list[int] = []
     pend_r: list[int] = []
@@ -120,7 +125,7 @@ def _positional(left, right, li, rj, similarity, threshold) -> list[Pair]:
         i = li[k] if k < len(li) else None
         j = rj[k] if k < len(rj) else None
         if i is not None and j is not None and similarity(left[i], right[j]) >= threshold:
-            out.extend(_flush(pend_l, pend_r))
+            out.extend(flush(pend_l, pend_r))
             pend_l, pend_r = [], []
             out.append((i, j))
         else:
@@ -128,9 +133,11 @@ def _positional(left, right, li, rj, similarity, threshold) -> list[Pair]:
                 pend_l.append(i)
             if j is not None:
                 pend_r.append(j)
-    out.extend(_flush(pend_l, pend_r))
+    out.extend(flush(pend_l, pend_r))
     return out
 
 
-def _flush(pend_l: list[int], pend_r: list[int]) -> list[Pair]:
+def _flush(pend_l: list[int], pend_r: list[int], pair_equal: bool = False) -> list[Pair]:
+    if pair_equal and pend_l and len(pend_l) == len(pend_r):
+        return list(zip(pend_l, pend_r))
     return [(i, None) for i in pend_l] + [(None, j) for j in pend_r]

@@ -221,8 +221,12 @@ added/removed 的表格同样使用这个结构，另一侧为 null，单元格 
 | `POST /api/options` | body 为 DiffOptions 的部分字段；重新计算，返回新的 meta |
 | `POST /api/swap` | 左右互换并重新计算，返回新的 meta |
 | `POST /api/files` | body `{"left": path, "right": path}`：换比较对象 |
+| `POST /api/stat` | body `{"path": 路径}`（可带引号）：检查文件，返回 `{"path","name","size","mtime","kind"}`；不存在或类型不支持时 400 |
+| `POST /api/pick` | body `{"side": "left"|"right", "current": 当前路径}`：在本机弹出系统文件选择框。选中返回同 `/api/stat`，取消返回 `{"path": null}`，本机没有图形界面时 501 |
+| `POST /api/upload?name=<文件名>` | 请求体为文件内容：保存为本次会话的临时副本，返回同 `/api/stat` 并带 `"uploaded": true`。上限 512MB |
+| `GET /api/recent` | 最近比较过的路径组合（不含上传副本）：`[{"left","right","kind","time","exists"}]` |
 | `GET /api/events` | SSE。结果更新时推送 `event: update` + `data: {"version": n}`；每 15 秒发送 `: ping` |
 
-FileInfo：`{"path", "name", "size", "mtime"}`（mtime 为 ISO 字符串）。
+FileInfo：`{"path", "name", "size", "mtime"}`（mtime 为 ISO 字符串）。未选择文件时 `left`/`right` 为 null，`kind` 为 null，`/api/diff` 返回 null，前端显示选择文件页面。`meta.uploaded` 为 `{"left": bool, "right": bool}`，表示该侧是否为上传副本。
 
 `version` 每次重新计算加 1。前端收到 update 后重新拉取 meta/diff，并尽量保持当前 sheet、滚动位置和选中项。

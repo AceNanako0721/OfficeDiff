@@ -1,18 +1,17 @@
 @echo off
-rem OfficeDiff: drag two files (old, new) onto this file, or run:
-rem   OfficeDiff.bat old.xlsx new.xlsx
+rem OfficeDiff: double-click to open the start page in your browser,
+rem or drag one/two files (old, new) onto this file.
 chcp 65001 >nul
 setlocal
-if "%~2"=="" (
-  echo Usage: drag the OLD file and the NEW file onto OfficeDiff.bat together,
-  echo        or run: OfficeDiff.bat old.xlsx new.xlsx
+set "PYCMD="
+where py >nul 2>nul && set "PYCMD=py -3"
+if not defined PYCMD (python -c "import sys" >nul 2>nul && set "PYCMD=python")
+if not defined PYCMD (
+  echo Python 3.11 or newer is required: https://www.python.org/downloads/
+  echo During setup, tick "Add python.exe to PATH".
   pause
-  exit /b 2
+  exit /b 1
 )
-where py >nul 2>nul
-if %errorlevel%==0 (
-  py -3 "%~dp0run.py" %*
-) else (
-  python "%~dp0run.py" %*
-)
+echo OfficeDiff is running. Close this window to quit.
+%PYCMD% "%~dp0run.py" %*
 if errorlevel 1 pause

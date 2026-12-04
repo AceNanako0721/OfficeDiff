@@ -46,15 +46,18 @@ def main(argv: list[str] | None = None) -> int:
     left = right = None
     if args.demo:
         demo = json.loads(Path(args.demo).read_text(encoding="utf-8"))
-    elif args.left and args.right:
-        left, right = Path(args.left).expanduser(), Path(args.right).expanduser()
+    else:
+        # 0 files: start page; 1 file: start page with the left side preset;
+        # 2 files: compare right away.
+        left = Path(args.left).expanduser() if args.left else None
+        right = Path(args.right).expanduser() if args.right else None
         for f in (left, right):
-            if not f.is_file():
+            if f is not None and not f.is_file():
                 print(f"找不到文件：{f}", file=sys.stderr)
                 return 2
-    else:
-        print("用法：officediff 左文件 右文件   （或 --demo result.json）", file=sys.stderr)
-        return 2
+        if args.json and not (left and right):
+            print("--json 需要两个文件", file=sys.stderr)
+            return 2
 
     try:
         session = Session(left, right, options, demo=demo)
@@ -80,6 +83,9 @@ def main(argv: list[str] | None = None) -> int:
         print(f"比较失败：{session.error}", file=sys.stderr)
 
     httpd = make_server(session, args.host, args.port)
+    import atexit
+
+    atexit.register(session.uploads.cleanup)
     url = f"http://{args.host}:{httpd.server_address[1]}/"
     print(f"OfficeDiff {__version__}  {url}   （Ctrl+C 退出）")
     if not args.no_watch:
