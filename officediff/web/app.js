@@ -326,6 +326,7 @@ class App {
       this.goEdge(true);
     } else if (k === "Escape") {
       $("#opts-pop").classList.add("hidden");
+      $("#tabs .tabs-menu")?.classList.add("hidden");
     } else if (this.diff?.kind === "excel" && e.ctrlKey && (k === "PageDown" || k === "PageUp")) {
       e.preventDefault();
       const n = this.diff.sheets.length;
@@ -378,18 +379,66 @@ class App {
     const tabs = $("#tabs");
     if (this.diff?.kind !== "excel") return tabs.classList.add("hidden");
     tabs.classList.remove("hidden");
-    tabs.innerHTML = this.diff.sheets
-      .map((s, i) => {
-        const name =
-          s.name_l && s.name_r && s.name_l !== s.name_r
-            ? `${esc(s.name_l)} → ${esc(s.name_r)}`
-            : esc(s.name_r ?? s.name_l);
-        const n = this._sheetDiffCount(s);
-        const st = { added: "新增工作表", removed: "已删除的工作表", modified: `${n} 处差异`, same: "无差异" }[s.status];
-        return `<button class="tab st-${s.status}${i === this.sheetIdx ? " on" : ""}" data-i="${i}" title="${esc(st)}"><i class="dot"></i>${name}${s.status === "modified" ? `<span class="cnt">${n}</span>` : s.status === "added" ? `<span class="cnt">新</span>` : s.status === "removed" ? `<span class="cnt">删</span>` : ""}</button>`;
-      })
-      .join("");
-    tabs.querySelectorAll(".tab").forEach((b) => (b.onclick = () => b.dataset.i != this.sheetIdx && this.loadSheet(+b.dataset.i)));
+    const items = this.diff.sheets.map((s, i) => {
+      const name =
+        s.name_l && s.name_r && s.name_l !== s.name_r
+          ? `${esc(s.name_l)} → ${esc(s.name_r)}`
+          : esc(s.name_r ?? s.name_l);
+      const n = this._sheetDiffCount(s);
+      const st = { added: "新增工作表", removed: "已删除的工作表", modified: `${n} 处差异`, same: "无差异" }[s.status];
+      const cnt = s.status === "modified" ? `<span class="cnt">${n}</span>` : s.status === "added" ? `<span class="cnt">新</span>` : s.status === "removed" ? `<span class="cnt">删</span>` : "";
+      return { i, name, st, cnt, status: s.status };
+    });
+    const keep = tabs.querySelector(".tabs-strip")?.scrollLeft || 0;
+    tabs.innerHTML = `
+      <div class="tabs-nav">
+        <button class="tabs-btn" data-nav="-1" title="向左滚动工作表标签">◀</button>
+        <button class="tabs-btn" data-nav="1" title="向右滚动工作表标签">▶</button>
+        <button class="tabs-btn" data-nav="list" title="全部工作表（${items.length}）">☰</button>
+      </div>
+      <div class="tabs-strip">${items
+        .map((t) => `<button class="tab st-${t.status}${t.i === this.sheetIdx ? " on" : ""}" data-i="${t.i}" title="${esc(t.st)}"><i class="dot"></i>${t.name}${t.cnt}</button>`)
+        .join("")}</div>
+      <div class="tabs-menu hidden">${items
+        .map((t) => `<button class="tabs-item st-${t.status}${t.i === this.sheetIdx ? " on" : ""}" data-i="${t.i}" title="${esc(t.st)}"><i class="dot"></i><span class="nm">${t.name}</span>${t.cnt}</button>`)
+        .join("")}</div>`;
+    const strip = tabs.querySelector(".tabs-strip");
+    const menu = tabs.querySelector(".tabs-menu");
+    const pick = (b) => {
+      menu.classList.add("hidden");
+      if (b.dataset.i != this.sheetIdx) this.loadSheet(+b.dataset.i);
+    };
+    tabs.querySelectorAll(".tab, .tabs-item").forEach((b) => (b.onclick = () => pick(b)));
+    const update = () => {
+      const over = strip.scrollWidth > strip.clientWidth + 1;
+      tabs.classList.toggle("overflow", over);
+      tabs.querySelector('[data-nav="-1"]').disabled = strip.scrollLeft <= 0;
+      tabs.querySelector('[data-nav="1"]').disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 1;
+    };
+    tabs.querySelectorAll("[data-nav]").forEach((b) => (b.onclick = (e) => {
+      if (b.dataset.nav === "list") {
+        e.stopPropagation();
+        menu.classList.toggle("hidden");
+        menu.querySelector(".on")?.scrollIntoView({ block: "nearest" });
+      } else strip.scrollBy({ left: +b.dataset.nav * strip.clientWidth * 0.7, behavior: "smooth" });
+    }));
+    strip.onwheel = (e) => {
+      if (strip.scrollWidth <= strip.clientWidth) return;
+      e.preventDefault();
+      strip.scrollLeft += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    };
+    strip.onscroll = update;
+    if (!this._tabsRO) {
+      this._tabsRO = new ResizeObserver(() => this._tabsUpdate?.());
+      this._tabsRO.observe(tabs);
+      document.addEventListener("click", (e) => {
+        if (!e.target.closest?.(".tabs-menu")) $("#tabs .tabs-menu")?.classList.add("hidden");
+      });
+    }
+    this._tabsUpdate = update;
+    strip.scrollLeft = keep;
+    strip.querySelector(".tab.on")?.scrollIntoView({ inline: "nearest", block: "nearest" });
+    update();
   }
 
   _renderSheetbar(sheet) {

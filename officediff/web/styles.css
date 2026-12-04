@@ -56,8 +56,8 @@ code { font-family: Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace; fo
 .counter { margin-left: 8px; min-width: 130px; color: #34404d; white-space: nowrap; }
 .counter b { color: var(--accent); }
 .counter .ok { color: var(--add-ink); }
-.seg { border: 1px solid #c3c9d2; border-radius: 4px; overflow: hidden; gap: 0; }
-.seg button { height: 26px; padding: 0 11px; border: 0; border-right: 1px solid #d5dae1; background: linear-gradient(#fff, #f1f3f6); cursor: pointer; }
+.seg { flex: none; border: 1px solid #c3c9d2; border-radius: 4px; overflow: hidden; gap: 0; }
+.seg button { flex: none; white-space: nowrap; height: 26px; padding: 0 11px; border: 0; border-right: 1px solid #d5dae1; background: linear-gradient(#fff, #f1f3f6); cursor: pointer; }
 .seg button:last-child { border-right: 0; }
 .seg button.on { background: #2f6fd6; color: #fff; }
 .status { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40vw; }
@@ -178,7 +178,29 @@ code { font-family: Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace; fo
 .xl-fixed .xsep { justify-content: center; }
 
 /* ---------------------------------------------------------------- tabs */
-.tabs { flex: none; display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; background: #dfe3e8; border-top: 1px solid var(--line); overflow-x: auto; height: 30px; }
+.tabs { flex: none; display: flex; align-items: stretch; background: #dfe3e8; border-top: 1px solid var(--line); height: 30px; position: relative; }
+.tabs-nav { flex: none; display: none; align-items: center; gap: 1px; padding: 0 4px 0 6px; border-right: 1px solid #c3c9d2; }
+.tabs.overflow .tabs-nav { display: flex; }
+.tabs-btn { width: 22px; height: 22px; padding: 0; border: 1px solid transparent; border-radius: 3px; background: none; color: #4a5562; font-size: 10px; cursor: pointer; }
+.tabs-btn[data-nav="list"] { font-size: 13px; }
+.tabs-btn:hover:not(:disabled) { background: #f6f7f9; border-color: #b9bfc8; }
+.tabs-btn:disabled { color: #b0b6bf; cursor: default; }
+.tabs-strip { flex: 1; min-width: 0; display: flex; align-items: flex-end; gap: 2px; padding: 0 8px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.tabs-strip::-webkit-scrollbar { display: none; }
+.tab { flex: none; }
+.tabs-menu { position: absolute; left: 6px; bottom: 100%; z-index: 20; min-width: 240px; max-width: min(520px, 90vw); max-height: 60vh; overflow-y: auto; padding: 4px; background: #fff; border: 1px solid #b9bfc8; border-radius: 6px; box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+.tabs-item { display: flex; align-items: center; gap: 8px; width: 100%; padding: 5px 8px; border: 0; border-radius: 4px; background: none; text-align: left; font-size: 12px; cursor: pointer; white-space: nowrap; }
+.tabs-item:hover { background: #eef3fb; }
+.tabs-item.on { background: #e3ecfa; font-weight: 600; }
+.tabs-item .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.tabs-item .dot { width: 8px; height: 8px; border-radius: 50%; background: #b7bec8; flex: none; }
+.tabs-item.st-modified .dot { background: var(--mod-mark); }
+.tabs-item.st-added .dot { background: var(--add-mark); }
+.tabs-item.st-removed .dot { background: var(--rm-mark); }
+.tabs-item.st-removed .nm { text-decoration: line-through; text-decoration-color: rgba(198,40,40,.5); }
+.tabs-item .cnt { font-size: 11px; line-height: 16px; min-width: 18px; padding: 0 5px; border-radius: 8px; background: #ffe2bd; color: var(--mod-ink); font-weight: 600; text-align: center; }
+.tabs-item.st-added .cnt { background: var(--add-strong); color: var(--add-ink); }
+.tabs-item.st-removed .cnt { background: var(--rm-strong); color: var(--rm-ink); }
 .tab { display: inline-flex; align-items: center; gap: 6px; height: 25px; padding: 0 12px; margin-bottom: 3px; border: 1px solid #b9bfc8; border-top: 0; border-radius: 0 0 5px 5px; background: #eceef1; cursor: pointer; white-space: nowrap; font-size: 12px; }
 .tab:hover { background: #f6f7f9; }
 .tab.on { background: #fff; font-weight: 600; height: 28px; margin-bottom: 0; box-shadow: 0 2px 0 var(--accent) inset; border-radius: 0 0 5px 5px; }
