@@ -152,7 +152,9 @@ code { font-family: Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace; fo
 
 .xc { position: absolute; top: 0; height: 100%; font-family: "Calibri", "Carlito", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 11pt; color: #000; }
 .xc.xm { z-index: 2; }
-.xc.ovf { z-index: 1; }
+.xc.xsp { z-index: 1; pointer-events: none; }
+.xc.xsp.em .tx { font-weight: 600; }
+.xsm { position: absolute; top: 0; height: 100%; background: var(--rbg); pointer-events: none; }
 .xc .bd { position: absolute; left: -1px; top: -1px; right: 0; bottom: 0; pointer-events: none; }
 .xc .tx { position: absolute; left: 0; top: 0; height: 100%; width: 100%; display: flex; padding: 0 3px 1px; overflow: hidden; white-space: pre; line-height: 1.15; }
 .xc.gapc { background: var(--gap); }

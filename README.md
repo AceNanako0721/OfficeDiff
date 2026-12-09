@@ -17,7 +17,7 @@ Beyond Compare 式的 **Excel / Word 并排比较浏览器**，连格式一起�
 **pip 安装**：
 
 ```bash
-py -m pip install --user https://github.com/AceNanako0721/OfficeDiff/archive/refs/tags/v0.3.2.zip
+py -m pip install --user https://github.com/AceNanako0721/OfficeDiff/archive/refs/tags/v0.3.3.zip
 py -m officediff                    # 打开浏览器，在页面上选择两个文件
 py -m officediff old.xlsx new.xlsx  # 直接比较
 ```
