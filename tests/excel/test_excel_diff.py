@@ -68,7 +68,8 @@ def test_identical(tmp_path):
     assert all(c["d"] == "same" and c["changes"] == [] for c in s["cells"])
     assert all(r["status"] == "same" and r["l"] == r["r"] for r in s["rows"])
     assert [c["l"] for c in s["cols"]] == [1, 2, 3, 4]
-    assert s["rows"][0]["hl"] == 15.0 and s["cols"][0]["wl"] == 8.43
+    assert s["rows"][0]["hl"] == 15.0 and s["cols"][0]["wl"] == 9.14  # 64px in Calibri
+    assert s["mdw_l"] == 7 and s["dw_l"] == 9.14
     keys = [(c["ar"], c["ac"]) for c in s["cells"]]
     assert keys == sorted(keys)
     assert s["freeze_l"] == [0, 0] and s["merges_l"] == []
@@ -352,6 +353,32 @@ def test_numfmt():
     assert format_value(7, "000") == "007"
     assert format_value("abc", "@") == "abc"
     assert format_value(12, "0.00E+00") == "1.20E+01"
+
+
+def test_numfmt_dates_colors_sections():
+    from datetime import datetime, time, timedelta
+
+    from officediff.excel.numfmt import format_cell
+
+    d = datetime(2026, 10, 1)
+    assert format_value(d, r"yyyy/mm/dd\ \(aaa\)") == "2026/10/01 (木)"
+    assert format_value(d, "[$-804]yyyy/m/d aaaa") == "2026/10/1 星期四"
+    assert format_value(d, "m/d") == "10/1"
+    assert format_value(d, "mm-dd-yy") == "2026/10/1"  # built-in 14, ja/zh style
+    assert format_value(d, 'ggge"年"m"月"d"日"') == "令和8年10月1日"
+    assert format_value(datetime(2026, 10, 1, 9, 5), "h:mm;@") == "9:05"
+    assert format_value(datetime(2026, 10, 1, 14, 7), "yyyy/m/d h:mm AM/PM") == "2026/10/1 2:07 PM"
+    assert format_value(datetime(2026, 10, 1, 9, 5, 30), "mm:ss") == "05:30"
+    assert format_value(time(9, 5, 3), r"[$-F400]h:mm:ss\ AM/PM") == "9:05:03"
+    assert format_value(timedelta(hours=30, minutes=5), "[h]:mm:ss") == "30:05:00"
+    assert format_cell(-0.17, r"0.00_ ;[Red]\-0.00\ ") == ("-0.17 ", "#FF0000")
+    assert format_cell(0.52, r"0.00_ ;[Red]\-0.00\ ") == ("0.52 ", None)
+    assert format_value(0, r'#,##0;\-#,##0;"-"') == "-"
+    assert format_value(-5, '[<0]"neg";[>0]"pos";"zero"') == "neg"
+    assert format_value("ABC", '"検収"@') == "検収ABC"
+    assert format_value(3, '"派遣"0"名"') == "派遣3名"
+    assert format_value(5, 'General"△a";General"△a";General"△a";General"△a"') == "5△a"
+    assert format_value(1234.5, "[$¥-411]#,##0") == "¥1,235"
 
 
 def test_style_only_empty_cell_is_listed(tmp_path):

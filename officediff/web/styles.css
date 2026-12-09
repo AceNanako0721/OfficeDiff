@@ -152,6 +152,7 @@ code { font-family: Consolas, "Cascadia Mono", "DejaVu Sans Mono", monospace; fo
 
 .xc { position: absolute; top: 0; height: 100%; font-family: "Calibri", "Carlito", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif; font-size: 11pt; color: #000; }
 .xc.xm { z-index: 2; }
+.xc.fill { height: calc(100% + 1px); } /* a filled cell hides the gridline below it */
 .xc.xsp { z-index: 1; pointer-events: none; }
 .xc.xsp.em .tx { font-weight: 600; }
 .xsm { position: absolute; top: 0; height: 100%; background: var(--rbg); pointer-events: none; }

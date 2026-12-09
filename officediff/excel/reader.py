@@ -35,6 +35,7 @@ from openpyxl.utils.datetime import from_excel, from_ISO8601
 from openpyxl.worksheet.datavalidation import DataValidationList
 
 from .formula import SharedFormula
+from .metrics import default_col_width, default_row_height, max_digit_width
 from .numfmt import format_value
 from .style import StyleNormalizer
 
@@ -144,6 +145,11 @@ class SheetModel:
     col_hidden: set[int] = field(default_factory=set)
     default_ht: float = DEFAULT_ROW_HEIGHT
     default_wd: float = DEFAULT_COL_WIDTH
+    mdw: int = 7  # max digit width (px) of the workbook's default font
+    # whole-row / whole-column formats (style keys); cells that only repeat
+    # them are not stored, the viewer paints them from these
+    row_fmt: dict[int, tuple] = field(default_factory=dict)
+    col_fmt: dict[int, tuple] = field(default_factory=dict)
     merges: list[tuple[int, int, int, int]] = field(default_factory=list)  # r1, c1, r2, c2
     freeze: str | None = None
     freeze_rc: tuple[int, int] = (0, 0)
@@ -222,6 +228,11 @@ class WorkbookModel:
         self.wb = wb = reader.wb
         self.shared = reader.shared_strings
         self.norm = StyleNormalizer(wb)
+        f0 = wb._fonts[0] if len(wb._fonts) else None
+        fname, fsize = (f0.name, f0.sz) if f0 is not None else (None, None)
+        self.mdw = max_digit_width(fname, fsize)
+        self.default_wd = default_col_width(self.mdw)
+        self.default_ht = default_row_height(fname, fsize)
         self.sheet_names: list[str] = []
         self._ws = []
         for ws in wb.worksheets:
@@ -252,7 +263,8 @@ class WorkbookModel:
         """Parse sheet ``i``.  ``max_cells`` stops early (used for cheap
         content samples, e.g. when pairing renamed sheets)."""
         ws = self._ws[i]
-        sm = SheetModel(name=ws.title)
+        sm = SheetModel(name=ws.title, mdw=self.mdw, default_wd=self.default_wd,
+                        default_ht=self.default_ht)
         sm.state = ws.sheet_state or "visible"
         with self.wb._archive.open(ws._worksheet_path) as fh:
             _SheetParser(self, sm, max_cells or MAX_SHEET_CELLS).run(fh)
@@ -384,6 +396,7 @@ class _SheetParser:
             st = a.get(b"s")
             if st and a.get(b"customFormat") in (b"1", b"true"):
                 row_style[row] = int(st)
+                self._row_fmt(row, int(st))
         colnum_cache = _COLNUM
         st_cache = self.attr_cache
         full_cell = self._full
@@ -464,6 +477,8 @@ class _SheetParser:
                 st = a.get(b"s")
                 self.row_style = (int(st) if st and a.get(b"customFormat") in (b"1", b"true")
                                   else -1)
+                if self.row_style >= 0:
+                    self._row_fmt(row, self.row_style)
                 if self.n_cells >= self.limit:
                     sm.truncated_at = row - 1
                     self.stop = True
@@ -488,6 +503,11 @@ class _SheetParser:
                 self._empty(r, c, a.get(b"s", b"0"))
                 if sm.style_only_dropped and tok is _TOKEN:
                     tok = _TOKEN_NOEMPTY
+
+    def _row_fmt(self, row: int, sid: int) -> None:
+        key = self.wbm.style_key(sid)
+        if key:
+            self.sm.row_fmt[row] = key
 
     def _empty(self, r: int, c: int, sb: bytes) -> None:
         """An empty cell: keep it only if formatted differently from defaults."""
@@ -633,6 +653,8 @@ class _SheetParser:
                 sm.default_ht = float(fmt.get("defaultRowHeight"))
             if fmt.get("defaultColWidth"):
                 sm.default_wd = float(fmt.get("defaultColWidth"))
+            elif fmt.get("baseColWidth"):
+                sm.default_wd = default_col_width(sm.mdw, float(fmt.get("baseColWidth")))
         pr = root.find(f"{ns}sheetPr")
         if pr is not None:
             tc = pr.find(f"{ns}tabColor")
@@ -668,6 +690,12 @@ class _SheetParser:
                         sm.col_hidden.add(c)
                     if st:
                         self.col_style[c] = st
+                if st and lo <= 16384:
+                    key = self.wbm.style_key(st)
+                    if key:
+                        # cap: a style on A:XFD only matters for the used range
+                        for c in range(lo, min(hi, lo + 1024) + 1):
+                            sm.col_fmt[c] = key
 
     def _parse_trailer(self, header: bytes, trailer: bytes) -> None:
         sm = self.sm

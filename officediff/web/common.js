@@ -43,6 +43,7 @@ export const PROP_LABELS = {
   "align.horizontal": "水平对齐",
   "align.vertical": "垂直对齐",
   "align.wrap": "自动换行",
+  "align.shrink": "缩小字体填充",
   "align.indent": "缩进",
   "align.rotation": "文字旋转",
   number_format: "数字格式",
