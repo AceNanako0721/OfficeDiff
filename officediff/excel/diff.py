@@ -20,7 +20,7 @@ from openpyxl.utils import get_column_letter
 from ..core.align import Pair, align, text_similarity
 from ..core.options import DiffOptions
 from .formula import formula_rel, formula_text
-from .numfmt import format_value
+from .numfmt import format_cell, format_value
 from .reader import (COL_BITS, COL_MASK, MAX_STYLE_ONLY_CELLS, CellData, SheetModel,
                      WorkbookModel, file_digest, raw_json, recompute_extent)
 from .style import DEFAULTS
@@ -360,12 +360,20 @@ class _Side:
         st = self.st
         s = st.get(cell.style)
         value = cell.value
-        if cell.t == "s" or cell.t == "e":
+        color = None
+        nf = st.nf[cell.style]
+        if cell.t == "e":
             v = raw = value
+        elif cell.t == "s":
+            raw = value
+            v, color = format_cell(value, nf) if nf and "@" in nf else (value, None)
         else:
-            v = format_value(value, st.nf[cell.style])
+            v, color = format_cell(value, nf)
             raw = raw_json(value)
-        return {"v": v, "raw": raw, "t": cell.t, "f": formula_text(cell.formula, r, c), "s": s}
+        out = {"v": v, "raw": raw, "t": cell.t, "f": formula_text(cell.formula, r, c), "s": s}
+        if color:
+            out["c"] = color  # from the number format, e.g. [Red]
+        return out
 
 
 def _style_changes(lkey: tuple, rkey: tuple, opts: DiffOptions, cache: dict) -> list[dict]:
@@ -581,6 +589,10 @@ def diff_sheet(L: SheetModel | None, R: SheetModel | None, opts: DiffOptions,
             "hidden_r": r in Rm.row_hidden if r else False,
             "status": status,
         })
+        if l and l in Lm.row_fmt:
+            rows_out[-1]["sl"] = st.get(Lm.row_fmt[l])
+        if r and r in Rm.row_fmt:
+            rows_out[-1]["sr"] = st.get(Rm.row_fmt[r])
     cols_out = []
     for a, (i, j) in enumerate(colpairs):
         l = None if i is None else i + 1
@@ -595,6 +607,10 @@ def diff_sheet(L: SheetModel | None, R: SheetModel | None, opts: DiffOptions,
             "hidden_r": r in Rm.col_hidden if r else False,
             "status": status,
         })
+        if l and l in Lm.col_fmt:
+            cols_out[-1]["sl"] = st.get(Lm.col_fmt[l])
+        if r and r in Rm.col_fmt:
+            cols_out[-1]["sr"] = st.get(Rm.col_fmt[r])
 
     merges_l = [[lrow[r1], lcol[c1], lrow[r2], lcol[c2]] for r1, c1, r2, c2 in Lm.merges
                 if r2 <= Lm.nrows and c2 <= Lm.ncols]
@@ -637,6 +653,10 @@ def diff_sheet(L: SheetModel | None, R: SheetModel | None, opts: DiffOptions,
         "sheet_changes": sheet_changes,
         "freeze_l": list(Lm.freeze_rc),
         "freeze_r": list(Rm.freeze_rc),
+        "mdw_l": Lm.mdw if L is not None else None,
+        "mdw_r": Rm.mdw if R is not None else None,
+        "dw_l": _w(Lm.default_wd) if L is not None else None,
+        "dw_r": _w(Rm.default_wd) if R is not None else None,
     }
 
 

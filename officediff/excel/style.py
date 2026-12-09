@@ -45,6 +45,7 @@ DEFAULTS: dict[str, Any] = {
     "align.horizontal": None,
     "align.vertical": None,
     "align.wrap": False,
+    "align.shrink": False,
     "align.indent": 0,
     "align.rotation": 0,
     "number_format": "General",
@@ -217,6 +218,8 @@ class StyleNormalizer:
                 d["align.vertical"] = a.vertical
             if a.wrap_text:
                 d["align.wrap"] = True
+            if a.shrink_to_fit:
+                d["align.shrink"] = True
             if a.indent:
                 d["align.indent"] = int(a.indent)
             if a.text_rotation:

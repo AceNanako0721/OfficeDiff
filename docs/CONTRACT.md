@@ -44,17 +44,21 @@ from officediff.word.diff import diff_documents    # (left_path, right_path, opt
   "summary": {"value": 3, "format": 2, "added_rows": 1, "removed_rows": 0,
               "added_cols": 0, "removed_cols": 0, "sheet_changes": 1},
   "rows": [ {"l": 1, "r": 1, "hl": 15.0, "hr": 15.0, "hidden_l": false, "hidden_r": false,
-             "status": "same"} ],          // 对齐行；l/r 为原始行号或 null；hl/hr 为行高（pt，缺省 15.0）
-  "cols": [ {"l": 1, "r": 1, "wl": 8.43, "wr": 8.43, "hidden_l": false, "hidden_r": false,
-             "status": "same"} ],          // 对齐列；wl/wr 为 Excel 字符宽度（缺省 8.43）
+             "status": "same", "sl": 3} ], // 对齐行；l/r 为原始行号或 null；hl/hr 为行高（pt）；sl/sr（可选）整行格式的样式下标
+  "cols": [ {"l": 1, "r": 1, "wl": 9.14, "wr": 9.14, "hidden_l": false, "hidden_r": false,
+             "status": "same", "sl": 3} ], // 对齐列；wl/wr 为 Excel 列宽（文件中的 width，含边距）；sl/sr（可选）整列格式
   "styles": [ Style, ... ],                // 样式表，单元格用下标引用；两侧共用
   "cells": [ Cell, ... ],                  // 稀疏：只列出至少一侧非空（值或非默认样式）的单元格，按 (ar, ac) 排序
   "merges_l": [[ar1, ac1, ar2, ac2]],      // 合并区域，对齐坐标（0 起始，含端点）
   "merges_r": [[ar1, ac1, ar2, ac2]],
   "sheet_changes": [ {"prop": "freeze_panes", "l": "A2", "r": "B2"} ],
-  "freeze_l": [1, 0], "freeze_r": [1, 0]   // 冻结窗格：冻结的行数、列数（原始），无则 [0,0]
+  "freeze_l": [1, 0], "freeze_r": [1, 0],  // 冻结窗格：冻结的行数、列数（原始），无则 [0,0]
+  "mdw_l": 7, "mdw_r": 8,                  // 默认字体的最大数字宽度（px）；列宽像素 = trunc(width × mdw + 0.5)
+  "dw_l": 9.14, "dw_r": 9.0                // 未设置宽度的列的默认列宽（width 单位）
 }
 ```
+
+文件中不存在的单元格按 Excel 的规则显示整行格式（`sl`/`sr`），没有整行格式时显示整列格式。
 
 行/列 `status`：两侧都有且该行（列）内存在差异单元格为 `modified`，否则 `same`；单侧为 `added`/`removed`。位于新增/删除列中的单元格不会让行变成 modified（反之亦然）。
 
@@ -81,7 +85,7 @@ from officediff.word.diff import diff_documents    # (left_path, right_path, opt
 ```jsonc
 {
   "ar": 0, "ac": 2,                 // 对齐行、列下标（0 起始，指向 rows/cols）
-  "l": {"v": "1,234.50", "raw": 1234.5, "t": "n", "f": "=SUM(A1:A3)", "s": 0} | null,
+  "l": {"v": "1,234.50", "raw": 1234.5, "t": "n", "f": "=SUM(A1:A3)", "s": 0, "c": "#FF0000"?} | null,
   "r": {...} | null,
   "d": "same" | "value" | "format" | "both" | "added" | "removed",
   "changes": [ {"prop": "value", "l": "1,234.50", "r": "1,300.00"},
@@ -90,8 +94,9 @@ from officediff.word.diff import diff_documents    # (left_path, right_path, opt
 }
 ```
 
-- `v` 显示文本（按 number_format 尽量格式化；日期 `YYYY-MM-DD`/带时间时 `YYYY-MM-DD HH:MM:SS`）；`raw` 原始值（日期转 ISO 字符串）；`t`：`n` 数字、`s` 文本、`b` 布尔、`d` 日期、`e` 错误、`z` 空。
+- `v` 显示文本（按 number_format 尽量格式化；日期没有格式代码时为 `YYYY-MM-DD`/带时间时 `YYYY-MM-DD HH:MM:SS`）；`raw` 原始值（日期转 ISO 字符串）；`t`：`n` 数字、`s` 文本、`b` 布尔、`d` 日期、`e` 错误、`z` 空。
 - `f` 公式文本（以 `=` 开头）或 `null`；比较公式时值取缓存值（data_only）。
+- `c`（可选）数字格式里的颜色（如 `[Red]` → `"#FF0000"`），显示时覆盖字体颜色。`v` 按数字格式渲染，包括日期/时间格式代码（`yyyy/mm/dd (aaa)`、`h:mm`、`[h]:mm` 等）和文字分段（`"検収"@`）。
 - `d`：`value` 值或公式不同；`format` 只有样式不同；`both` 两者都有；`added`/`removed` 单侧有内容（另一侧为空单元格或整行/列不存在）。
 - `same` 的单元格也要列出（前端要渲染内容），`changes` 为空数组。
 

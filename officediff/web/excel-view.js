@@ -92,8 +92,7 @@ export class ExcelView {
     this.colX = new Float64Array(nC + 1);
     for (let i = 0; i < nC; i++) {
       const c = cols[i];
-      const w = Math.max(c.l != null ? c.wl ?? 8.43 : 0, c.r != null ? c.wr ?? 8.43 : 0);
-      this.colW[i] = wch2px(w || 8.43);
+      this.colW[i] = Math.max(c.l != null ? this._colPx(c.wl, "l") : 0, c.r != null ? this._colPx(c.wr, "r") : 0) || this._colPx(null, "l");
       this.colX[i + 1] = this.colX[i] + this.colW[i];
     }
     nC = this._addSpillColumns();
@@ -143,6 +142,16 @@ export class ExcelView {
     this._display();
   }
 
+  /** Excel column width (``width`` units: digits of the default font,
+   *  padding included) to pixels. */
+  _colPx(w, side) {
+    const s = this.sheet;
+    const mdw = s["mdw_" + side] || s.mdw_l || s.mdw_r;
+    if (!mdw) return wch2px(w ?? 8.43); // old payloads
+    const dw = s["dw_" + side] ?? s.dw_l ?? s.dw_r ?? 8.43;
+    return Math.max(0, Math.trunc((w ?? dw) * mdw + 0.5)) || 6;
+  }
+
   /** Text that runs past the last used column is still visible in Excel
    *  (the sheet goes on to XFD).  Append empty columns so it is here too. */
   _addSpillColumns() {
@@ -161,7 +170,7 @@ export class ExcelView {
           // cheap upper bound (CJK at 20pt ≈ 27px/char) before measuring
           if (x + cd.v.length * 27 <= need) continue;
           const st = this._styleCss(cd.s);
-          if (st.wrap || this._spillDir(st.h) !== "r") continue;
+          if (st.wrap || st.shrink || this._spillDir(st.h) !== "r") continue;
           need = Math.max(need, x + textWidth(cd.v, st.font) + 12 + (st.indent || 0));
         }
       }
@@ -169,7 +178,7 @@ export class ExcelView {
     if (need <= total) return nC0;
     let lastL = 0, lastR = 0;
     for (const c of this.cols) { lastL = Math.max(lastL, c.l || 0); lastR = Math.max(lastR, c.r || 0); }
-    const w = wch2px(8.43);
+    const w = Math.max(this._colPx(null, "l"), this._colPx(null, "r"));
     const add = Math.min(Math.ceil((need - total) / w) + 1, 16384 - Math.max(lastL, lastR), 2000);
     if (add <= 0) return nC0;
     const n = nC0 + add;
@@ -221,13 +230,26 @@ export class ExcelView {
         const ac = c.ac;
         if (this.cols[ac][side] == null || (mergeMap.size && mergeMap.has(ar * nC + ac))) continue;
         const st = this._styleCss(cd.s);
+        if (st.h === "centerContinuous" && !st.wrap) {
+          // "Center across selection": centred over the following empty
+          // cells that carry the same alignment.
+          let a = ac + 1;
+          while (a < nC && !blocked(a) && this._styleCss(m.get(a)?.[side]?.s).h === "centerContinuous") a++;
+          if (a > ac + 1) {
+            const x0 = this.colX[ac], x1 = this.colX[a];
+            const tw = textWidth(cd.v, st.font) + 7;
+            out.set(ac, { x0, x1, fit: st.shrink && tw > x1 - x0 ? (x1 - x0 - 7) / (tw - 7) : 0 });
+            continue;
+          }
+        }
         const dir = this._spillDir(st.h);
-        if (st.wrap || !dir) continue;
+        if (st.wrap || st.shrink || !dir) continue;
         const x0 = this.colX[ac], x1 = this.colX[ac + 1];
-        if (cd.v.length * 3 < x1 - x0) continue; // can't overflow (≥3px per char)
+        // surely fits: even full-width glyphs (≈1em, +bold) take ≤ 1.5 × size(pt) px
+        if (cd.v.length * st.size * 1.5 + 7 + (st.indent || 0) < x1 - x0) continue;
         const tw = textWidth(cd.v, st.font) + 7 + (st.indent || 0);
         if (tw <= x1 - x0 + 0.5) continue;
-        const lo = ac < this.FC ? 0 : this.FC, hi = ac < this.FC ? this.FC : nC; // stay in its area
+        const lo = 0, hi = nC;
         let L = x0, R = x1;
         if (dir === "r" || dir === "c") {
           const want = dir === "r" ? x0 + tw : x1 + (tw - (x1 - x0)) / 2;
@@ -543,6 +565,7 @@ export class ExcelView {
     const st = this.styles[si] || {};
     const css = [];
     const tx = [];
+    // a filled cell hides the gridlines, including the row's bottom one
     if (st["fill.color"]) css.push(`background:${cssColor(st["fill.color"])}`);
     else if (st["fill.pattern"]) css.push(`background:repeating-linear-gradient(45deg,#ddd 0 2px,transparent 2px 4px)`);
     if (st["font.name"]) tx.push(`font-family:${fontFamily(st["font.name"])}`);
@@ -566,7 +589,7 @@ export class ExcelView {
       if (b) bd.push(`border-${side}:${b}`);
     }
     const font = `${st["font.italic"] ? "italic " : ""}${st["font.bold"] ? "700 " : ""}${size}pt ${fontFamily(st["font.name"])}`;
-    v = { cell: css.join(";"), tx: tx.join(";"), bd: bd.join(";"), h: st["align.horizontal"], wrap: !!st["align.wrap"], font, va: st["font.vertAlign"], indent: (st["align.indent"] || 0) * 9 };
+    v = { cell: css.join(";"), tx: tx.join(";"), bd: bd.join(";"), h: st["align.horizontal"], wrap: !!st["align.wrap"], font, va: st["font.vertAlign"], indent: (st["align.indent"] || 0) * 9, shrink: !!st["align.shrink"] && !st["align.wrap"], size: +size || 11, general: !st.number_format || st.number_format === "General" };
     this._sc.set(si, v);
     return v;
   }
@@ -578,13 +601,48 @@ export class ExcelView {
     return t === "n" || t === "d" ? "flex-end" : t === "b" || t === "e" ? "center" : "flex-start";
   }
 
-  _cellInner(cd, st) {
+  /** Numbers never overflow in Excel: General ones lose digits (then go
+   *  scientific), formatted ones and dates show "####". */
+  _fitNumber(cd, st, w) {
+    const room = w - 7;
+    if (room <= 0 || textWidth(cd.v, st.font) <= room) return cd.v;
+    const raw = cd.raw;
+    if (cd.t === "n" && st.general && typeof raw === "number" && isFinite(raw)) {
+      const fits = (t) => textWidth(t, st.font) <= room;
+      const a = Math.abs(raw);
+      if (a >= 1e-4 && a < 1e11) {
+        for (let p = 10; p >= 1; p--) {
+          let t = raw.toPrecision(p);
+          if (t.includes("e")) break;
+          if (t.includes(".")) t = t.replace(/\.?0+$/, "");
+          if (fits(t)) return t;
+        }
+      }
+      for (let d = 5; d >= 0; d--) {
+        const [m, e] = raw.toExponential(d).split("e");
+        const t = `${d ? m.replace(/\.?0+$/, "") : m}E${e[0] === "-" ? "-" : "+"}${e.replace(/^[-+]/, "").padStart(2, "0")}`;
+        if (fits(t)) return t;
+      }
+    }
+    const hw = textWidth("#", st.font) || 7;
+    return "#".repeat(Math.max(1, Math.floor(room / hw)));
+  }
+
+  _cellInner(cd, st, w) {
     const just = this._justify(st.h, cd.t);
-    let text = esc(cd.v);
+    let text = esc((cd.t === "n" || cd.t === "d") && w && !st.wrap && !st.shrink ? this._fitNumber(cd, st, w) : cd.v);
+    let fit = "";
+    if (st.shrink && cd.v && w) {
+      // "Shrink to fit": Excel scales the font down until the text fits.
+      const tw = textWidth(cd.v, st.font) + st.indent;
+      const room = w - 7;
+      if (tw > room && room > 0) fit = `;font-size:${Math.max(1, (st.size * room) / tw).toFixed(2)}pt`;
+    }
     if (st.va === "superscript") text = `<sup>${text}</sup>`;
     else if (st.va === "subscript") text = `<sub>${text}</sub>`;
     const title = cd.f ? ` title="${esc(cd.f)}"` : "";
-    return `<div class="tx" style="justify-content:${just};${st.tx}"${title}>${text}</div>`;
+    const fc = cd.c ? `;color:${cd.c}` : ""; // colour from the number format ([Red])
+    return `<div class="tx" style="justify-content:${just};${st.tx}${fit}${fc}"${title}>${text}</div>`;
   }
 
   _rowsHtml(side, entries, cols, X, fixed, frozenBand) {
@@ -594,7 +652,6 @@ export class ExcelView {
     const selRows = this._selRows();
     const mergeMap = this.merge[side];
     const sel = this.sel;
-    const fixedArea = fixed;
     for (const e of entries) {
       if (e.sep) {
         const lbl = this.filter === "same" ? `省略 ${e.n} 行差异` : `省略 ${e.n} 行相同内容`;
@@ -625,6 +682,7 @@ export class ExcelView {
       const bothRow = row.l != null && row.r != null;
       const spills = this._rowSpills(side, ar);
       const masks = [];
+      const rowFmt = row["s" + side];
       for (let ci = 0; ci < cols.length; ci++) {
         const ac = cols[ci];
         const col = this.cols[ac];
@@ -636,8 +694,18 @@ export class ExcelView {
         }
         if (mergeMap.size && mergeMap.has(ar * nC + ac)) continue;
         const c = m && m.get(ac);
-        if (!c) continue;
-        const cd = c[side];
+        const cd = c && c[side];
+        if (!cd) {
+          // no cell in the file: Excel paints the row's (else the column's) format
+          const fs = rowFmt ?? col["s" + side];
+          if (fs != null) {
+            const fst = this._styleCss(fs);
+            if (fst.cell || fst.bd) {
+              parts.push(`<div class="xc${fst.cell ? " fill" : ""}" style="left:${x}px;width:${w}px;${fst.cell}">${fst.bd ? `<div class="bd" style="${fst.bd}"></div>` : ""}</div>`);
+            }
+          }
+          if (!c) continue;
+        }
         let cls = "xc";
         if (bothRow && c.d !== "same" && col.l != null && col.r != null) {
           cls += c.d === "format" ? " df" : c.d === "added" ? " da" : c.d === "removed" ? " dr" : " dv";
@@ -649,9 +717,9 @@ export class ExcelView {
         const st = this._styleCss(cd.s);
         const spilled = spills.has(ac);
         parts.push(
-          `<div class="${cls}" style="left:${x}px;width:${w}px;${st.cell}">` +
+          `<div class="${cls}${st.cell ? " fill" : ""}" style="left:${x}px;width:${w}px;${st.cell}">` +
             (st.bd ? `<div class="bd" style="${st.bd}"></div>` : "") +
-            (spilled ? "" : this._cellInner(cd, st)) +
+            (spilled ? "" : this._cellInner(cd, st, w)) +
             `</div>`,
         );
       }
@@ -661,7 +729,7 @@ export class ExcelView {
         const off = X(cols[0]) - this.colX[cols[0]];
         const vx0 = this.colX[cols[0]], vx1 = this.colX[cols[cols.length - 1] + 1];
         for (const [ac, b] of spills) {
-          if (b.x1 <= vx0 || b.x0 >= vx1 || (ac < this.FC) !== fixedArea) continue;
+          if (b.x1 <= vx0 || b.x0 >= vx1) continue;
           const cd = m.get(ac)[side];
           const st = this._styleCss(cd.s);
           const left = b.x0 + off, width = b.x1 - b.x0;
@@ -673,7 +741,7 @@ export class ExcelView {
           if (st.va === "superscript") text = `<sup>${text}</sup>`;
           else if (st.va === "subscript") text = `<sub>${text}</sub>`;
           parts.push(
-            `<div class="xc xsp${em}" style="left:${left}px;width:${width}px"><div class="tx" style="justify-content:${this._justify(st.h, cd.t)};${st.tx}"${title}>${text}</div></div>`,
+            `<div class="xc xsp${em}" style="left:${left}px;width:${width}px"><div class="tx" style="justify-content:${this._justify(st.h, cd.t)};${st.tx}${b.fit ? `;font-size:${Math.max(1, st.size * b.fit).toFixed(2)}pt` : ""}${cd.c ? `;color:${cd.c}` : ""}"${title}>${text}</div></div>`,
           );
         }
       }
@@ -729,7 +797,7 @@ export class ExcelView {
       if (cd) {
         const st = this._styleCss(cd.s);
         css = st.cell || "background:#fff";
-        inner = (st.bd ? `<div class="bd" style="${st.bd}"></div>` : "") + this._cellInner(cd, st);
+        inner = (st.bd ? `<div class="bd" style="${st.bd}"></div>` : "") + this._cellInner(cd, st, box.width);
       }
       out.push(`<div class="${cls}" data-ar="${m[0]}" data-ac="${m[1]}" style="top:${box.top}px;left:${box.left}px;width:${box.width}px;height:${box.height}px;${css}">${inner}</div>`);
     }
