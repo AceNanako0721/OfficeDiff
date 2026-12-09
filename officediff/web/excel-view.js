@@ -80,7 +80,7 @@ export class ExcelView {
     const cols = (this.cols = s.cols || []);
     this.styles = s.styles || [];
     const nR = (this.nR = rows.length);
-    const nC = (this.nC = cols.length);
+    let nC = (this.nC = cols.length);
     this.cellAt = new Array(nR);
     for (const c of s.cells || []) {
       let m = this.cellAt[c.ar];
@@ -96,6 +96,7 @@ export class ExcelView {
       this.colW[i] = wch2px(w || 8.43);
       this.colX[i + 1] = this.colX[i] + this.colW[i];
     }
+    nC = this._addSpillColumns();
     // row kinds
     this.rowKind = new Array(nR);
     for (let ar = 0; ar < nR; ar++) {
@@ -140,6 +141,110 @@ export class ExcelView {
     this.scrollW = this.colX[nC] - this.colX[this.FC];
     this._units();
     this._display();
+  }
+
+  /** Text that runs past the last used column is still visible in Excel
+   *  (the sheet goes on to XFD).  Append empty columns so it is here too. */
+  _addSpillColumns() {
+    const nC0 = this.nC;
+    if (!nC0) return nC0;
+    const total = this.colX[nC0];
+    let need = total;
+    for (let ar = 0; ar < this.nR; ar++) {
+      const m = this.cellAt[ar];
+      if (!m) continue;
+      for (const c of m.values()) {
+        for (const side of ["l", "r"]) {
+          const cd = c[side];
+          if (!cd || cd.t !== "s" || !cd.v) continue;
+          const x = this.colX[c.ac];
+          // cheap upper bound (CJK at 20pt ≈ 27px/char) before measuring
+          if (x + cd.v.length * 27 <= need) continue;
+          const st = this._styleCss(cd.s);
+          if (st.wrap || this._spillDir(st.h) !== "r") continue;
+          need = Math.max(need, x + textWidth(cd.v, st.font) + 12 + (st.indent || 0));
+        }
+      }
+    }
+    if (need <= total) return nC0;
+    let lastL = 0, lastR = 0;
+    for (const c of this.cols) { lastL = Math.max(lastL, c.l || 0); lastR = Math.max(lastR, c.r || 0); }
+    const w = wch2px(8.43);
+    const add = Math.min(Math.ceil((need - total) / w) + 1, 16384 - Math.max(lastL, lastR), 2000);
+    if (add <= 0) return nC0;
+    const n = nC0 + add;
+    const colW = new Float64Array(n), colX = new Float64Array(n + 1);
+    colW.set(this.colW);
+    colX.set(this.colX);
+    for (let i = nC0; i < n; i++) {
+      const k = i - nC0 + 1;
+      this.cols.push({ l: lastL + k, r: lastR + k, status: "same", spill: true });
+      colW[i] = w;
+      colX[i + 1] = colX[i] + w;
+    }
+    this.colW = colW;
+    this.colX = colX;
+    return (this.nC = n);
+  }
+
+  /** Which way a text cell overflows: "r" (left/general), "l" (right), "c" (center), null (none). */
+  _spillDir(h) {
+    if (!h || h === "general" || h === "left") return "r";
+    if (h === "right") return "l";
+    if (h === "center") return "c";
+    return null;
+  }
+
+  /** Overflowing text of one row/side: Map srcAc -> {x0, x1} in colX space.
+   *  Like Excel, text runs over neighbours without a value (fills included)
+   *  and stops at a neighbour with a value, a merged cell or the frozen-column
+   *  edge. */
+  _rowSpills(side, ar) {
+    const key = ar * 2 + (side === "l" ? 0 : 1);
+    if (!this._spills) this._spills = new Map();
+    let out = this._spills.get(key);
+    if (out) return out;
+    out = new Map();
+    const m = this.cellAt[ar];
+    const row = this.rows[ar];
+    if (m && row[side] != null) {
+      const mergeMap = this.merge[side];
+      const nC = this.nC;
+      const blocked = (ac) => {
+        if (mergeMap.size && mergeMap.has(ar * nC + ac)) return true;
+        const cd = m.get(ac)?.[side];
+        return !!(cd && cd.v !== "" && cd.v != null);
+      };
+      for (const c of m.values()) {
+        const cd = c[side];
+        if (!cd || cd.t !== "s" || !cd.v) continue;
+        const ac = c.ac;
+        if (this.cols[ac][side] == null || (mergeMap.size && mergeMap.has(ar * nC + ac))) continue;
+        const st = this._styleCss(cd.s);
+        const dir = this._spillDir(st.h);
+        if (st.wrap || !dir) continue;
+        const x0 = this.colX[ac], x1 = this.colX[ac + 1];
+        if (cd.v.length * 3 < x1 - x0) continue; // can't overflow (≥3px per char)
+        const tw = textWidth(cd.v, st.font) + 7 + (st.indent || 0);
+        if (tw <= x1 - x0 + 0.5) continue;
+        const lo = ac < this.FC ? 0 : this.FC, hi = ac < this.FC ? this.FC : nC; // stay in its area
+        let L = x0, R = x1;
+        if (dir === "r" || dir === "c") {
+          const want = dir === "r" ? x0 + tw : x1 + (tw - (x1 - x0)) / 2;
+          for (let a = ac + 1; a < hi && R < want && !blocked(a); a++) R = this.colX[a + 1];
+          R = Math.min(R, want);
+        }
+        if (dir === "l" || dir === "c") {
+          const want = dir === "l" ? x1 - tw : x0 - (tw - (x1 - x0)) / 2;
+          for (let a = ac - 1; a >= lo && L > want && !blocked(a); a--) L = this.colX[a];
+          L = Math.max(L, want);
+        }
+        if (dir === "c") { const e = Math.min(x0 - L, R - x1); L = x0 - e; R = x1 + e; }
+        if (R - L > x1 - x0 + 0.5) out.set(ac, { x0: L, x1: R });
+      }
+    }
+    this._spills.set(key, out);
+    return out;
   }
 
   _units() {
@@ -461,7 +566,7 @@ export class ExcelView {
       if (b) bd.push(`border-${side}:${b}`);
     }
     const font = `${st["font.italic"] ? "italic " : ""}${st["font.bold"] ? "700 " : ""}${size}pt ${fontFamily(st["font.name"])}`;
-    v = { cell: css.join(";"), tx: tx.join(";"), bd: bd.join(";"), h: st["align.horizontal"], wrap: !!st["align.wrap"], font, va: st["font.vertAlign"] };
+    v = { cell: css.join(";"), tx: tx.join(";"), bd: bd.join(";"), h: st["align.horizontal"], wrap: !!st["align.wrap"], font, va: st["font.vertAlign"], indent: (st["align.indent"] || 0) * 9 };
     this._sc.set(si, v);
     return v;
   }
@@ -473,15 +578,13 @@ export class ExcelView {
     return t === "n" || t === "d" ? "flex-end" : t === "b" || t === "e" ? "center" : "flex-start";
   }
 
-  _cellInner(cd, st, w, overflowW) {
+  _cellInner(cd, st) {
     const just = this._justify(st.h, cd.t);
     let text = esc(cd.v);
     if (st.va === "superscript") text = `<sup>${text}</sup>`;
     else if (st.va === "subscript") text = `<sub>${text}</sub>`;
-    let extra = "";
-    if (overflowW > w) extra = `;width:${overflowW}px;background:linear-gradient(90deg,transparent ${w}px,var(--rbg) ${w}px)`;
     const title = cd.f ? ` title="${esc(cd.f)}"` : "";
-    return `<div class="tx" style="justify-content:${just};${st.tx}${extra}"${title}>${text}</div>`;
+    return `<div class="tx" style="justify-content:${just};${st.tx}"${title}>${text}</div>`;
   }
 
   _rowsHtml(side, entries, cols, X, fixed, frozenBand) {
@@ -491,6 +594,7 @@ export class ExcelView {
     const selRows = this._selRows();
     const mergeMap = this.merge[side];
     const sel = this.sel;
+    const fixedArea = fixed;
     for (const e of entries) {
       if (e.sep) {
         const lbl = this.filter === "same" ? `省略 ${e.n} 行差异` : `省略 ${e.n} 行相同内容`;
@@ -519,6 +623,8 @@ export class ExcelView {
       }
       const m = this.cellAt[ar];
       const bothRow = row.l != null && row.r != null;
+      const spills = this._rowSpills(side, ar);
+      const masks = [];
       for (let ci = 0; ci < cols.length; ci++) {
         const ac = cols[ci];
         const col = this.cols[ac];
@@ -541,30 +647,37 @@ export class ExcelView {
           continue;
         }
         const st = this._styleCss(cd.s);
-        let ow = 0;
-        if (cd.t === "s" && !st.wrap && (!st.h || st.h === "left" || st.h === "general") && cd.v) {
-          const tw = textWidth(cd.v, st.font) + 7;
-          if (tw > w) {
-            ow = w;
-            for (let cj = ci + 1; cj < cols.length && ow < tw; cj++) {
-              const ac2 = cols[cj];
-              if (this.cols[ac2][side] == null || (mergeMap.size && mergeMap.has(ar * nC + ac2))) break;
-              // Like Excel: text spills over neighbours that have no value.
-              // Stop at a neighbour with a value, or with a fill (we'd paint over it).
-              const n2 = m && m.get(ac2);
-              const nd = n2 && n2[side];
-              if (nd && ((nd.v !== "" && nd.v != null) || /background/.test(this._styleCss(nd.s).cell || ""))) break;
-              ow += this.colW[ac2];
-            }
-          }
-        }
+        const spilled = spills.has(ac);
         parts.push(
-          `<div class="${cls}${ow > w ? " ovf" : ""}" style="left:${x}px;width:${w}px;${st.cell}">` +
+          `<div class="${cls}" style="left:${x}px;width:${w}px;${st.cell}">` +
             (st.bd ? `<div class="bd" style="${st.bd}"></div>` : "") +
-            this._cellInner(cd, st, w, ow) +
+            (spilled ? "" : this._cellInner(cd, st)) +
             `</div>`,
         );
       }
+      // Overflowing text: a mask under the cells hides the gridlines it runs
+      // over (fills of the neighbours stay visible), the text goes on top.
+      if (spills.size && cols.length) {
+        const off = X(cols[0]) - this.colX[cols[0]];
+        const vx0 = this.colX[cols[0]], vx1 = this.colX[cols[cols.length - 1] + 1];
+        for (const [ac, b] of spills) {
+          if (b.x1 <= vx0 || b.x0 >= vx1 || (ac < this.FC) !== fixedArea) continue;
+          const cd = m.get(ac)[side];
+          const st = this._styleCss(cd.s);
+          const left = b.x0 + off, width = b.x1 - b.x0;
+          masks.push(`<div class="xsm" style="left:${left}px;width:${width - 1}px"></div>`);
+          const d = bothRow && this.cols[ac].l != null && this.cols[ac].r != null ? m.get(ac).d : "same";
+          const em = d === "value" || d === "both" || d === "added" || d === "removed" ? " em" : "";
+          const title = cd.f ? ` title="${esc(cd.f)}"` : "";
+          let text = esc(cd.v);
+          if (st.va === "superscript") text = `<sup>${text}</sup>`;
+          else if (st.va === "subscript") text = `<sub>${text}</sub>`;
+          parts.push(
+            `<div class="xc xsp${em}" style="left:${left}px;width:${width}px"><div class="tx" style="justify-content:${this._justify(st.h, cd.t)};${st.tx}"${title}>${text}</div></div>`,
+          );
+        }
+      }
+      if (masks.length) parts.unshift(...masks);
       out.push(
         `<div class="xr k-${kind}${e.exp ? " exp" : ""}${hidden ? " hid" : ""}" data-ar="${ar}" style="top:${e.top}px;height:${e.h}px;width:${W}px">${parts.join("")}</div>`,
       );
@@ -616,7 +729,7 @@ export class ExcelView {
       if (cd) {
         const st = this._styleCss(cd.s);
         css = st.cell || "background:#fff";
-        inner = (st.bd ? `<div class="bd" style="${st.bd}"></div>` : "") + this._cellInner(cd, st, box.width, 0);
+        inner = (st.bd ? `<div class="bd" style="${st.bd}"></div>` : "") + this._cellInner(cd, st);
       }
       out.push(`<div class="${cls}" data-ar="${m[0]}" data-ac="${m[1]}" style="top:${box.top}px;left:${box.left}px;width:${box.width}px;height:${box.height}px;${css}">${inner}</div>`);
     }
